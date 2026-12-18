@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { NieveAnimada } from "@/components/NieveAnimada"; // Cambia a ../components/NieveAnimada si no usas src/
 
@@ -309,15 +309,11 @@ export default function Home() {
   const [errorMsg, setErrorMsg] = useState("");
   const [filtro, setFiltro] = useState("Todos");
 
-  // Estado dinámico de temporada desde Supabase (configuracion_tienda)
   const [configTienda, setConfigTienda] = useState({
     tema_activo: "normal",
     texto_banner: "",
     mostrar_nieve: false,
   });
-
-  const categorias = ["Todos", "Anime", "Fantasía", "Colección"];
-
 
   useEffect(() => {
     async function cargarDatos() {
@@ -354,12 +350,43 @@ export default function Home() {
     cargarDatos();
   }, []);
 
+  // Solo categorías que tengan al menos 1 figura
+  const categorias = useMemo(() => {
+    const mapa = new Map();
+    for (const f of figuras || []) {
+      const cat = (f.categoria || "").trim();
+      if (!cat) continue;
+      const clave = cat.toLowerCase();
+      if (!mapa.has(clave)) {
+        mapa.set(clave, cat);
+      }
+    }
+    return [
+      "Todos",
+      ...Array.from(mapa.values()).sort((a, b) => a.localeCompare(b)),
+    ];
+  }, [figuras]);
+
+  // Si la categoría activa desaparece o queda en 0 figuras, volver a "Todos"
+  useEffect(() => {
+    if (
+      filtro !== "Todos" &&
+      !categorias.some((c) => c.toLowerCase() === filtro.toLowerCase())
+    ) {
+      setFiltro("Todos");
+    }
+  }, [categorias, filtro]);
+
   const temaActual = TEMAS[configTienda.tema_activo] || TEMAS.normal;
 
   const figurasFiltradas =
     filtro === "Todos"
       ? figuras
-      : figuras.filter((f) => f.categoria === filtro);
+      : figuras.filter(
+          (f) =>
+            (f.categoria || "").trim().toLowerCase() ===
+            filtro.trim().toLowerCase()
+        );
 
   const obtenerPrecioFinal = (figura) => {
     const tieneOferta =
@@ -395,13 +422,11 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100 pb-16">
-      {/* Efecto visual de temporada controlado por mostrar_nieve en Supabase */}
       <AdornoTemporada
         efecto={temaActual.efecto}
         activo={configTienda.mostrar_nieve}
       />
 
-      {/* Banner superior editable desde Supabase */}
       {configTienda.texto_banner && (
         <div
           className={`${temaActual.bannerBg} px-4 py-2 text-center text-xs sm:text-sm font-bold tracking-wide`}
@@ -410,7 +435,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Barra superior fija para TikTok Live */}
       <header className="sticky top-0 z-20 bg-zinc-950/90 backdrop-blur border-b border-zinc-800 px-4 py-3">
         <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div>
@@ -438,7 +462,6 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero compacto */}
       <section className="max-w-5xl mx-auto px-4 pt-6 pb-4">
         <div
           className={`bg-gradient-to-r from-zinc-900 to-zinc-900/60 border rounded-2xl p-5 ${temaActual.bordeHero}`}
@@ -452,7 +475,6 @@ export default function Home() {
             en la figura que viste en transmisión. Envíos a todo el Perú.
           </p>
 
-          {/* Filtros rápidos */}
           <div className="flex gap-2 overflow-x-auto pt-4 pb-1">
             {categorias.map((cat) => (
               <button
@@ -471,7 +493,6 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Cuadrícula de productos */}
       <section className="max-w-5xl mx-auto px-4">
         {cargando ? (
           <p className="text-zinc-400 text-sm py-8 text-center">
@@ -503,7 +524,6 @@ export default function Home() {
                   }`}
                 >
                   <div>
-                    {/* Imagen + etiquetas */}
                     <div className="relative aspect-square bg-zinc-800">
                       <img
                         src={
@@ -513,7 +533,7 @@ export default function Home() {
                           )}`
                         }
                         alt={figura.nombre}
-                        className="w-full h-full object-contain p-2"
+                        className="w-full h-full object-contain"
                       />
                       <span className="absolute top-3 left-3 bg-zinc-950/85 backdrop-blur text-zinc-100 text-xs font-mono font-bold px-2.5 py-1 rounded-lg border border-zinc-700">
                         {codigo}
@@ -544,10 +564,9 @@ export default function Home() {
                       </div>
                     </div>
 
-                    {/* Info */}
                     <div className="p-4">
                       <div className="flex items-center justify-between text-xs text-zinc-400 mb-1">
-                        <span>{figura.categoria}</span>
+                        <span>{figura.categoria || "General"}</span>
                         {figura.altura && <span>Altura: {figura.altura}</span>}
                       </div>
                       <h3 className="text-lg font-bold text-white leading-snug">
@@ -561,7 +580,6 @@ export default function Home() {
                     </div>
                   </div>
 
-                  {/* Precio + Stock + Botón */}
                   <div className="px-4 pb-4 pt-2">
                     <div className="flex items-baseline justify-between mb-3">
                       <div className="flex items-baseline gap-2">
