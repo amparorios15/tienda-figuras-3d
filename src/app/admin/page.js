@@ -397,11 +397,11 @@ export default function AdminPage() {
     setMensajeEdicion("");
 
     try {
-      const precioNumerico = Number(nuevoPrecio);
-      if (Number.isNaN(precioNumerico) || precioNumerico < 0) {
-        throw new Error("Ingresa un precio válido.");
-      }
-
+      const precioTexto = String(nuevoPrecio ?? "").trim();
+   const precioNumerico = precioTexto === "" ? null : Number(precioTexto);
+   if (precioNumerico !== null && (Number.isNaN(precioNumerico) || precioNumerico < 0)) {
+     throw new Error("Ingresa un precio válido o déjalo vacío.");
+   }
       const alturaValor = nuevaAltura === "" ? null : Number(nuevaAltura);
       if (alturaValor !== null && (Number.isNaN(alturaValor) || alturaValor < 0)) {
         throw new Error("Ingresa una altura válida.");
@@ -458,9 +458,10 @@ export default function AdminPage() {
     setMensajeNueva("");
 
     try {
-      const precioNum = Number(precioNueva);
-      if (!nombreNueva.trim() || Number.isNaN(precioNum) || precioNum < 0) {
-        throw new Error("Revisa el nombre y el precio.");
+      const precioTexto = String(precioNueva ?? "").trim();
+      const precioNum = precioTexto === "" ? null : Number(precioTexto);
+      if (!nombreNueva.trim() || (precioNum !== null && (Number.isNaN(precioNum) || precioNum < 0))) {
+        throw new Error("Revisa el nombre o el precio (déjalo vacío para consultar).");
       }
 
       const alturaVal = alturaNueva === "" ? null : Number(alturaNueva);
@@ -771,9 +772,10 @@ export default function AdminPage() {
                     type="number"
                     step="0.01"
                     min="0"
-                    required
+                    
                     value={precioNueva ?? ""}
                     onChange={(e) => setPrecioNueva(e.target.value)}
+                    placeholder="Vacío = consultar"
                     className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-zinc-100"
                   />
                 </div>
