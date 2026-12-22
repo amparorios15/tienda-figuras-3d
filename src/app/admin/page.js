@@ -11,6 +11,14 @@ const supabase = createClient(
 
 const CATEGORIAS_BASE = ["Anime", "Articuladas", "Llaveros", "Temporada"];
 
+function extraerRutaStorage(urlImagen) {
+  if (!urlImagen) return null;
+  const marcador = "/object/public/figuras-3d/";
+  const idx = urlImagen.indexOf(marcador);
+  if (idx === -1) return null;
+  return decodeURIComponent(urlImagen.slice(idx + marcador.length).split("?")[0]);
+}
+
 export default function AdminPage() {
   const [sesion, setSesion] = useState(null);
   const [listoParaLogin, setListoParaLogin] = useState(false);
@@ -48,6 +56,7 @@ export default function AdminPage() {
   const [nuevaCategoriaFigura, setNuevaCategoriaFigura] = useState("");
   const [nuevaDescripcion, setNuevaDescripcion] = useState("");
   const [guardandoEdicion, setGuardandoEdicion] = useState(false);
+  const [eliminandoFigura, setEliminandoFigura] = useState(false);
   const [mensajeEdicion, setMensajeEdicion] = useState("");
 
   const [nombreNueva, setNombreNueva] = useState("");
@@ -59,6 +68,21 @@ export default function AdminPage() {
   const [fotoNueva, setFotoNueva] = useState(null);
   const [guardandoNueva, setGuardandoNueva] = useState(false);
   const [mensajeNueva, setMensajeNueva] = useState("");
+
+  const recargarProductos = async () => {
+    const { data, error } = await supabase
+      .from("productos")
+      .select("*")
+      .order("id", { ascending: true });
+
+    if (error) {
+      throw new Error(`No se pudo actualizar la lista: ${error.message}`);
+    }
+
+    const lista = data || [];
+    setProductos(lista);
+    return lista;
+  };
 
   useEffect(() => {
     let activo = true;
@@ -144,15 +168,17 @@ export default function AdminPage() {
   }, [sesion]);
 
   const obtenerSiguienteNumeroCodigo = () => {
-    const numeros = productos
-      .map((p) => {
-        const soloNumero = String(p.codigo ?? "").trim();
-        return /^\d+$/.test(soloNumero) ? Number(soloNumero) : 0;
-      })
-      .filter((n) => n > 0);
+    const usados = new Set(
+      productos
+        .map((p) => Number(String(p.codigo ?? "").trim()))
+        .filter((n) => Number.isInteger(n) && n > 0)
+    );
 
-    if (numeros.length === 0) return productos.length + 1;
-    return Math.max(...numeros, productos.length) + 1;
+    let candidato = 1;
+    while (usados.has(candidato)) {
+      candidato += 1;
+    }
+    return candidato;
   };
 
   const subirImagenStorage = async (archivo, prefijo) => {
@@ -256,14 +282,6 @@ export default function AdminPage() {
         await supabase.from("categorias").delete().ilike("nombre", cat.nombre);
       }
 
-      setProductos((prev) =>
-        prev.map((p) =>
-          (p.categoria || "").trim().toLowerCase() === cat.nombre.toLowerCase()
-            ? { ...p, categoria: null }
-            : p
-        )
-      );
-
       setCategorias((prev) =>
         prev.filter((c) => c.nombre.toLowerCase() !== cat.nombre.toLowerCase())
       );
@@ -273,6 +291,7 @@ export default function AdminPage() {
         setNuevaCategoriaFigura("");
       }
 
+      await recargarProductos();
       setMensajeCategoria(`Categoría "${cat.nombre}" eliminada.`);
     } catch (err) {
       setMensajeCategoria(err.message || "Error al eliminar la categoría.");
@@ -357,11 +376,7 @@ export default function AdminPage() {
 
       if (errorDb) throw new Error(`No se guardó en productos: ${errorDb.message}`);
 
-      setProductos((prev) =>
-        prev.map((p) =>
-          String(p.id) === String(figuraSeleccionadaId) ? { ...p, imagen: urlPublica } : p
-        )
-      );
+      await recargarProductos();
       setArchivoFoto(null);
       e.target.reset();
       setMensajeFoto("¡Foto subida y vinculada a la figura!");
@@ -398,10 +413,11 @@ export default function AdminPage() {
 
     try {
       const precioTexto = String(nuevoPrecio ?? "").trim();
-   const precioNumerico = precioTexto === "" ? null : Number(precioTexto);
-   if (precioNumerico !== null && (Number.isNaN(precioNumerico) || precioNumerico < 0)) {
-     throw new Error("Ingresa un precio válido o déjalo vacío.");
-   }
+      const precioNumerico = precioTexto === "" ? null : Number(precioTexto);
+      if (precioNumerico !== null && (Number.isNaN(precioNumerico) || precioNumerico < 0)) {
+        throw new Error("Ingresa un precio válido o déjalo vacío.");
+      }
+
       const alturaValor = nuevaAltura === "" ? null : Number(nuevaAltura);
       if (alturaValor !== null && (Number.isNaN(alturaValor) || alturaValor < 0)) {
         throw new Error("Ingresa una altura válida.");
@@ -428,27 +444,68 @@ export default function AdminPage() {
 
       if (error) throw new Error(`No se pudo actualizar: ${error.message}`);
 
-      setProductos((prev) =>
-        prev.map((p) =>
-          String(p.id) === String(figuraEditarId)
-            ? {
-                ...p,
-                nombre: nuevoNombre.trim(),
-                precio: precioNumerico,
-                altura: alturaValor,
-                stock: stockNumerico,
-                categoria: categoriaLimpia,
-                descripcion: descripcionLimpia,
-              }
-            : p
-        )
-      );
-
+      await recargarProductos();
       setMensajeEdicion("¡Cambios, stock y categoría guardados!");
     } catch (err) {
       setMensajeEdicion(err.message || "Ocurrió un error al guardar.");
     } finally {
       setGuardandoEdicion(false);
+    }
+  };
+
+  const manejarEliminarFigura = async (id) => {
+    if (!id) return;
+
+    const figura = productos.find((p) => String(p.id) === String(id));
+    const etiqueta = figura ? `#${figura.codigo || figura.id} — ${figura.nombre}` : "esta figura";
+    const confirmar = window.confirm(
+      `¿Eliminar ${etiqueta}? Se borrará del catálogo y no se puede deshacer.`
+    );
+    if (!confirmar) return;
+
+    setEliminandoFigura(true);
+    setMensajeEdicion("");
+
+    try {
+      const idFiltro = figura?.id ?? id;
+
+      const { data: borrados, error } = await supabase
+        .from("productos")
+        .delete()
+        .eq("id", idFiltro)
+        .select("id");
+
+      if (error) throw new Error(`No se pudo eliminar: ${error.message}`);
+      if (!borrados || borrados.length === 0) {
+        throw new Error(
+          "Supabase no borró la fila (revisa la política RLS DELETE en productos)."
+        );
+      }
+
+      const rutaStorage = extraerRutaStorage(figura?.imagen);
+      if (rutaStorage) {
+        await supabase.storage.from("figuras-3d").remove([rutaStorage]);
+      }
+
+      const lista = await recargarProductos();
+
+      setFiguraEditarId("");
+      setNuevoNombre("");
+      setNuevoPrecio("");
+      setNuevaAltura("");
+      setNuevoStock("0");
+      setNuevaCategoriaFigura("");
+      setNuevaDescripcion("");
+
+      if (String(figuraSeleccionadaId) === String(id)) {
+        setFiguraSeleccionadaId(lista[0] ? String(lista[0].id) : "");
+      }
+
+      setMensajeEdicion(`Figura "${figura?.nombre || id}" eliminada del catálogo.`);
+    } catch (err) {
+      setMensajeEdicion(err.message || "Error al eliminar la figura.");
+    } finally {
+      setEliminandoFigura(false);
     }
   };
 
@@ -500,7 +557,7 @@ export default function AdminPage() {
 
       if (error) throw new Error(`No se pudo crear la figura: ${error.message}`);
 
-      setProductos((prev) => [...prev, data]);
+      await recargarProductos();
       setFiguraSeleccionadaId(String(data.id));
       setNombreNueva("");
       setPrecioNueva("");
@@ -747,7 +804,7 @@ export default function AdminPage() {
               <p className="text-xs text-zinc-400 mt-1">
                 Próximo código automático:{" "}
                 <span className="text-amber-400 font-bold">
-                  {obtenerSiguienteNumeroCodigo()}
+                  {String(obtenerSiguienteNumeroCodigo()).padStart(2, "0")}
                 </span>
               </p>
             </div>
@@ -772,7 +829,6 @@ export default function AdminPage() {
                     type="number"
                     step="0.01"
                     min="0"
-                    
                     value={precioNueva ?? ""}
                     onChange={(e) => setPrecioNueva(e.target.value)}
                     placeholder="Vacío = consultar"
@@ -946,11 +1002,14 @@ export default function AdminPage() {
                   {productos.length === 0 ? (
                     <option value="">No hay figuras cargadas</option>
                   ) : (
-                    productos.map((prod) => (
-                      <option key={prod.id} value={prod.id}>
-                        #{prod.codigo} — {prod.nombre || `Figura #${prod.id}`}
-                      </option>
-                    ))
+                    productos.map((prod, i) => {
+                      const numeroWeb = String(i + 1).padStart(2, "0");
+                      return (
+                        <option key={prod.id} value={prod.id}>
+                          #{numeroWeb} — {prod.nombre || `Figura #${prod.id}`}
+                        </option>
+                      );
+                    })
                   )}
                 </select>
               </div>
@@ -1004,11 +1063,18 @@ export default function AdminPage() {
                 className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-zinc-100"
               >
                 <option value="">-- Elige una figura --</option>
-                {productos.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    #{p.codigo} — {p.nombre} — S/ {p.precio} (Stock: {p.stock ?? 0})
-                  </option>
-                ))}
+                {productos.map((p, i) => {
+                  const numeroWeb = String(i + 1).padStart(2, "0");
+                  const precioEtiqueta =
+                    p.precio === null || p.precio === undefined || p.precio === ""
+                      ? "Consultar precio"
+                      : `S/ ${p.precio}`;
+                  return (
+                    <option key={p.id} value={p.id}>
+                      #{numeroWeb} — {p.nombre} — {precioEtiqueta} (Stock: {p.stock ?? 0})
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
@@ -1034,8 +1100,8 @@ export default function AdminPage() {
                       min="0"
                       value={nuevoPrecio ?? ""}
                       onChange={(e) => setNuevoPrecio(e.target.value)}
+                      placeholder="Vacío = consultar"
                       className="w-full bg-zinc-800 border border-zinc-700 rounded-xl px-3 py-2 text-zinc-100"
-                      required
                     />
                   </div>
 
@@ -1094,13 +1160,24 @@ export default function AdminPage() {
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  disabled={guardandoEdicion}
-                  className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold py-2.5 rounded-xl transition cursor-pointer"
-                >
-                  {guardandoEdicion ? "Guardando..." : "Guardar cambios"}
-                </button>
+                <div className="space-y-2.5 pt-1">
+                  <button
+                    type="submit"
+                    disabled={guardandoEdicion || eliminandoFigura}
+                    className="w-full bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-zinc-950 font-bold py-2.5 rounded-xl transition cursor-pointer"
+                  >
+                    {guardandoEdicion ? "Guardando..." : "Guardar cambios"}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={eliminandoFigura || guardandoEdicion}
+                    onClick={() => manejarEliminarFigura(figuraEditarId)}
+                    className="w-full bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-50 text-rose-400 border border-rose-500/30 font-bold py-2.5 rounded-xl transition cursor-pointer"
+                  >
+                    {eliminandoFigura ? "Eliminando..." : "Eliminar figura"}
+                  </button>
+                </div>
               </>
             )}
 
