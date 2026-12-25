@@ -13,54 +13,78 @@ const supabase = createClient(
 
 const TEMAS = {
   normal: {
-    subtitulo: "Edición Pop · Catálogo Live",
+    subtitulo: "Cyber Live · Catálogo 3D",
     titulo: "Tienda Figuras 3D",
-    hero: "Aparta tu figura antes que vuele en el Live",
-    bannerBg: "bg-[#FFE600] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FFFDF5] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#000] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_#000]",
-    bordeOferta: "bg-[#FFF0F5] border-2 border-black shadow-[5px_5px_0px_#FF2A85] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0px_#FF2A85]",
-    filtroActivo: "bg-[#FF6B00] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FFE600]",
-    badgeOferta: "🔥",
+    hero: "Aparta tu figura antes que se agote en el Live",
+    bannerBg:
+      "bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-cyan-400 text-slate-950 border-b border-cyan-300/50",
+    bordeHero:
+      "bg-slate-900/75 backdrop-blur border border-cyan-400/50 shadow-[0_0_28px_rgba(34,211,238,0.16)]",
+    bordeCard:
+      "bg-slate-900/75 backdrop-blur border border-cyan-400/30 hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.28)]",
+    bordeOferta:
+      "bg-slate-900/80 backdrop-blur border border-fuchsia-500/60 hover:border-fuchsia-400 hover:shadow-[0_0_26px_rgba(217,70,239,0.34)]",
+    filtroActivo:
+      "bg-cyan-400 text-slate-950 border border-cyan-200 shadow-[0_0_16px_rgba(34,211,238,0.65)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-cyan-200 border border-cyan-500/30 hover:border-fuchsia-400/60 hover:text-white",
+    badgeOferta: "⚡",
     efecto: "ninguno",
   },
   anio_nuevo: {
     subtitulo: "Especial Año Nuevo · En Vivo",
     titulo: "🎆 Figuras 3D · Año Nuevo",
-    hero: "✨ Arranca el año con tus personajes en 3D",
-    bannerBg: "bg-[#FFE600] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FFFDF5] border-2 border-black shadow-[6px_6px_0px_#7C3AED]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#7C3AED]",
-    bordeOferta: "bg-[#FEF9C3] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#7C3AED] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FEF08A]",
+    hero: "✨ Arranca el año con tus personajes en modo neón",
+    bannerBg:
+      "bg-gradient-to-r from-amber-400 via-fuchsia-500 to-cyan-400 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-amber-300/50 shadow-[0_0_26px_rgba(251,191,36,0.2)]",
+    bordeCard:
+      "bg-slate-900/75 border border-amber-300/35 hover:border-amber-200 hover:shadow-[0_0_22px_rgba(251,191,36,0.25)]",
+    bordeOferta:
+      "bg-slate-900/80 border border-fuchsia-400/60 hover:shadow-[0_0_24px_rgba(217,70,239,0.32)]",
+    filtroActivo:
+      "bg-amber-300 text-slate-950 border border-amber-100 shadow-[0_0_16px_rgba(252,211,77,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-amber-200 border border-amber-400/30 hover:border-amber-300",
     badgeOferta: "🥂",
     efecto: "confeti",
   },
   san_valentin: {
     subtitulo: "Especial San Valentín · En Vivo",
     titulo: "❤️ Figuras 3D · San Valentín",
-    hero: "💘 El detalle coleccionable que sí se queda",
-    bannerBg: "bg-[#FF4D8D] text-white border-b-2 border-black",
-    bordeHero: "bg-[#FFF0F6] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#FF4D8D]",
-    bordeOferta: "bg-[#FFE4EC] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#E11D48] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FFE4EC]",
+    hero: "💘 Detalles 3D que brillan en tu vitrina",
+    bannerBg:
+      "bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white",
+    bordeHero:
+      "bg-slate-900/75 border border-pink-400/50 shadow-[0_0_26px_rgba(244,114,182,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-pink-400/35 hover:border-pink-300 hover:shadow-[0_0_22px_rgba(244,114,182,0.3)]",
+    bordeOferta:
+      "bg-slate-900/80 border border-rose-400/70 hover:shadow-[0_0_24px_rgba(251,113,133,0.35)]",
+    filtroActivo:
+      "bg-pink-500 text-white border border-pink-200 shadow-[0_0_16px_rgba(236,72,153,0.65)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-pink-200 border border-pink-400/30 hover:border-pink-300",
     badgeOferta: "💖",
     efecto: "corazones",
   },
   dia_mujer: {
     subtitulo: "Especial 8 de Marzo · En Vivo",
     titulo: "💜 Figuras 3D · Día de la Mujer",
-    hero: "🌸 Regalos únicos impresos en PLA a todo color",
-    bannerBg: "bg-[#C084FC] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FAF5FF] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#9333EA]",
-    bordeOferta: "bg-[#F3E8FF] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#9333EA] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#F3E8FF]",
+    hero: "🌸 Ediciones en PLA con brillo violeta y fucsia",
+    bannerBg:
+      "bg-gradient-to-r from-fuchsia-600 via-purple-500 to-pink-500 text-white",
+    bordeHero:
+      "bg-slate-900/75 border border-fuchsia-400/50 shadow-[0_0_26px_rgba(192,132,252,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-purple-400/35 hover:border-fuchsia-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-fuchsia-400/70 hover:shadow-[0_0_24px_rgba(232,121,249,0.35)]",
+    filtroActivo:
+      "bg-fuchsia-500 text-white border border-fuchsia-200 shadow-[0_0_16px_rgba(217,70,239,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-fuchsia-200 border border-fuchsia-400/30 hover:border-fuchsia-300",
     badgeOferta: "💜",
     efecto: "ninguno",
   },
@@ -68,25 +92,37 @@ const TEMAS = {
     subtitulo: "Especial Semana Santa · En Vivo",
     titulo: "🕊️ Figuras 3D · Semana Santa",
     hero: "Aprovecha el feriado y separa tus favoritas",
-    bannerBg: "bg-[#A5B4FC] text-black border-b-2 border-black",
-    bordeHero: "bg-[#EEF2FF] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#4F46E5]",
-    bordeOferta: "bg-[#E0E7FF] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#4F46E5] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#E0E7FF]",
+    bannerBg:
+      "bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-indigo-400/50 shadow-[0_0_24px_rgba(129,140,248,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-indigo-400/35 hover:border-cyan-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-cyan-400/70 hover:shadow-[0_0_24px_rgba(34,211,238,0.3)]",
+    filtroActivo:
+      "bg-indigo-400 text-slate-950 border border-indigo-200 shadow-[0_0_14px_rgba(129,140,248,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-indigo-200 border border-indigo-400/30 hover:border-indigo-300",
     badgeOferta: "✨",
     efecto: "ninguno",
   },
   dia_trabajador: {
     subtitulo: "Especial 1 de Mayo · En Vivo",
     titulo: "🛠️ Figuras 3D · Día del Trabajador",
-    hero: "Premia tu semana con piezas de colección",
-    bannerBg: "bg-[#38BDF8] text-black border-b-2 border-black",
-    bordeHero: "bg-[#F0F9FF] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#0284C7]",
-    bordeOferta: "bg-[#E0F2FE] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#0284C7] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#E0F2FE]",
+    hero: "Premia tu setup con piezas de colección",
+    bannerBg:
+      "bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-sky-400/50 shadow-[0_0_24px_rgba(56,189,248,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-sky-400/35 hover:border-cyan-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-cyan-300/70 hover:shadow-[0_0_24px_rgba(34,211,238,0.32)]",
+    filtroActivo:
+      "bg-sky-400 text-slate-950 border border-sky-200 shadow-[0_0_14px_rgba(56,189,248,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-sky-200 border border-sky-400/30 hover:border-sky-300",
     badgeOferta: "⭐",
     efecto: "ninguno",
   },
@@ -94,25 +130,37 @@ const TEMAS = {
     subtitulo: "Especial Día de la Madre · En Vivo",
     titulo: "💐 Figuras 3D · Día de la Madre",
     hero: "Un detalle distinto y lleno de color para mamá",
-    bannerBg: "bg-[#FB7185] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FFF1F2] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#E11D48]",
-    bordeOferta: "bg-[#FFE4E6] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#E11D48] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FFE4E6]",
+    bannerBg:
+      "bg-gradient-to-r from-rose-500 via-pink-400 to-fuchsia-500 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-rose-400/50 shadow-[0_0_24px_rgba(251,113,133,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-rose-400/35 hover:border-pink-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-pink-400/70 hover:shadow-[0_0_24px_rgba(244,114,182,0.32)]",
+    filtroActivo:
+      "bg-rose-400 text-slate-950 border border-rose-200 shadow-[0_0_14px_rgba(251,113,133,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-rose-200 border border-rose-400/30 hover:border-rose-300",
     badgeOferta: "🌷",
     efecto: "corazones",
   },
   dia_padre: {
     subtitulo: "Especial Día del Padre · En Vivo",
     titulo: "👔 Figuras 3D · Día del Padre",
-    hero: "Figuras para armar vitrina y sorprender a papá",
-    bannerBg: "bg-[#60A5FA] text-black border-b-2 border-black",
-    bordeHero: "bg-[#EFF6FF] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#2563EB]",
-    bordeOferta: "bg-[#DBEAFE] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#2563EB] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#DBEAFE]",
+    hero: "Figuras coleccionables para sorprender a papá",
+    bannerBg:
+      "bg-gradient-to-r from-blue-500 via-cyan-400 to-indigo-500 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-blue-400/50 shadow-[0_0_24px_rgba(96,165,250,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-blue-400/35 hover:border-cyan-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-cyan-400/70 hover:shadow-[0_0_24px_rgba(34,211,238,0.32)]",
+    filtroActivo:
+      "bg-blue-400 text-slate-950 border border-blue-200 shadow-[0_0_14px_rgba(96,165,250,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-blue-200 border border-blue-400/30 hover:border-blue-300",
     badgeOferta: "🎁",
     efecto: "ninguno",
   },
@@ -120,12 +168,18 @@ const TEMAS = {
     subtitulo: "Especial Fiestas Patrias · En Vivo",
     titulo: "🇵🇪 Figuras 3D · Fiestas Patrias",
     hero: "¡Arriba Perú! Envíos a Lima y provincias",
-    bannerBg: "bg-[#EF4444] text-white border-b-2 border-black",
-    bordeHero: "bg-[#FFFDF5] border-2 border-black shadow-[6px_6px_0px_#DC2626]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#DC2626]",
-    bordeOferta: "bg-[#FEE2E2] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#DC2626] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FEE2E2]",
+    bannerBg:
+      "bg-gradient-to-r from-rose-500 via-white to-rose-500 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-rose-400/60 shadow-[0_0_24px_rgba(244,63,94,0.24)]",
+    bordeCard:
+      "bg-slate-900/75 border border-rose-400/40 hover:border-white",
+    bordeOferta:
+      "bg-slate-900/80 border border-rose-400/80 hover:shadow-[0_0_24px_rgba(244,63,94,0.35)]",
+    filtroActivo:
+      "bg-rose-500 text-white border border-rose-200 shadow-[0_0_14px_rgba(244,63,94,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-rose-200 border border-rose-400/30 hover:border-rose-300",
     badgeOferta: "🇵🇪",
     efecto: "banderas",
   },
@@ -133,12 +187,18 @@ const TEMAS = {
     subtitulo: "Especial Día del Niño · En Vivo",
     titulo: "🧸 Figuras 3D · Día del Niño",
     hero: "🎮 Los favoritos de los peques en PLA multicolor",
-    bannerBg: "bg-[#22D3EE] text-black border-b-2 border-black",
-    bordeHero: "bg-[#ECFEFF] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#0891B2]",
-    bordeOferta: "bg-[#CFFAFE] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#0891B2] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#CFFAFE]",
+    bannerBg:
+      "bg-gradient-to-r from-cyan-400 via-fuchsia-400 to-amber-300 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-cyan-400/50 shadow-[0_0_24px_rgba(34,211,238,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-cyan-400/35 hover:border-fuchsia-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-fuchsia-400/70 hover:shadow-[0_0_24px_rgba(232,121,249,0.32)]",
+    filtroActivo:
+      "bg-cyan-400 text-slate-950 border border-cyan-200 shadow-[0_0_14px_rgba(34,211,238,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-cyan-200 border border-cyan-400/30 hover:border-cyan-300",
     badgeOferta: "🎈",
     efecto: "confeti",
   },
@@ -146,12 +206,18 @@ const TEMAS = {
     subtitulo: "Especial Primavera · En Vivo",
     titulo: "🌻 Figuras 3D · Primavera",
     hero: "¡Llena tu escritorio de color con impresiones 3D!",
-    bannerBg: "bg-[#4ADE80] text-black border-b-2 border-black",
-    bordeHero: "bg-[#F0FDF4] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#16A34A]",
-    bordeOferta: "bg-[#DCFCE7] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#16A34A] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#DCFCE7]",
+    bannerBg:
+      "bg-gradient-to-r from-emerald-400 via-lime-300 to-cyan-400 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-emerald-400/50 shadow-[0_0_24px_rgba(52,211,153,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-emerald-400/35 hover:border-lime-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-lime-300/70 hover:shadow-[0_0_24px_rgba(190,242,100,0.3)]",
+    filtroActivo:
+      "bg-emerald-400 text-slate-950 border border-emerald-200 shadow-[0_0_14px_rgba(52,211,153,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-emerald-200 border border-emerald-400/30 hover:border-emerald-300",
     badgeOferta: "🌼",
     efecto: "confeti",
   },
@@ -159,12 +225,18 @@ const TEMAS = {
     subtitulo: "Especial Canción Criolla · En Vivo",
     titulo: "🎸 Figuras 3D · Canción Criolla",
     hero: "Ofertas de colección para este 31 de octubre",
-    bannerBg: "bg-[#F59E0B] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FFFBEB] border-2 border-black shadow-[6px_6px_0px_#B91C1C]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#B91C1C]",
-    bordeOferta: "bg-[#FEF3C7] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#B91C1C] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FEF3C7]",
+    bannerBg:
+      "bg-gradient-to-r from-amber-400 via-rose-500 to-amber-400 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-amber-400/50 shadow-[0_0_24px_rgba(251,191,36,0.22)]",
+    bordeCard:
+      "bg-slate-900/75 border border-amber-400/35 hover:border-rose-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-rose-400/70 hover:shadow-[0_0_24px_rgba(251,113,133,0.32)]",
+    filtroActivo:
+      "bg-amber-400 text-slate-950 border border-amber-200 shadow-[0_0_14px_rgba(251,191,36,0.6)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-amber-200 border border-amber-400/30 hover:border-amber-300",
     badgeOferta: "🎶",
     efecto: "confeti",
   },
@@ -172,12 +244,18 @@ const TEMAS = {
     subtitulo: "Especial Halloween · En Vivo",
     titulo: "🎃 Figuras 3D · Halloween",
     hero: "👻 Ediciones de miedo por tiempo limitado",
-    bannerBg: "bg-[#FF6B00] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FFF7ED] border-2 border-black shadow-[6px_6px_0px_#6B21A8]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#6B21A8]",
-    bordeOferta: "bg-[#FFEDD5] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#6B21A8] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FFEDD5]",
+    bannerBg:
+      "bg-gradient-to-r from-orange-500 via-fuchsia-600 to-orange-500 text-white",
+    bordeHero:
+      "bg-slate-900/75 border border-orange-400/55 shadow-[0_0_26px_rgba(249,115,22,0.25)]",
+    bordeCard:
+      "bg-slate-900/75 border border-orange-400/35 hover:border-fuchsia-400",
+    bordeOferta:
+      "bg-slate-900/80 border border-fuchsia-400/75 hover:shadow-[0_0_24px_rgba(217,70,239,0.35)]",
+    filtroActivo:
+      "bg-orange-500 text-slate-950 border border-orange-200 shadow-[0_0_16px_rgba(249,115,22,0.65)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-orange-200 border border-orange-400/30 hover:border-orange-300",
     badgeOferta: "🎃",
     efecto: "halloween",
   },
@@ -185,12 +263,18 @@ const TEMAS = {
     subtitulo: "Especial Cyber Wow · En Vivo",
     titulo: "⚡ Figuras 3D · Cyber Wow",
     hero: "🚨 ¡Descuentos relámpago! Stock limitado",
-    bannerBg: "bg-[#00F0FF] text-black border-b-2 border-black",
-    bordeHero: "bg-[#FFFDF5] border-2 border-black shadow-[6px_6px_0px_#FF00E5]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#FF00E5]",
-    bordeOferta: "bg-[#E0F2FE] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#D946EF] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FAE8FF]",
+    bannerBg:
+      "bg-gradient-to-r from-fuchsia-500 via-cyan-400 to-fuchsia-500 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-cyan-300/60 shadow-[0_0_28px_rgba(34,211,238,0.28)]",
+    bordeCard:
+      "bg-slate-900/75 border border-fuchsia-400/40 hover:border-cyan-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-cyan-300/80 hover:shadow-[0_0_26px_rgba(34,211,238,0.38)]",
+    filtroActivo:
+      "bg-fuchsia-500 text-white border border-fuchsia-200 shadow-[0_0_16px_rgba(217,70,239,0.65)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-cyan-200 border border-cyan-400/30 hover:border-fuchsia-300",
     badgeOferta: "⚡",
     efecto: "confeti",
   },
@@ -198,12 +282,18 @@ const TEMAS = {
     subtitulo: "Especial Black Friday · En Vivo",
     titulo: "🖤 Figuras 3D · Black Friday",
     hero: "🔥 Precios de locura en tus figuras favoritas",
-    bannerBg: "bg-black text-[#FFE600] border-b-2 border-black",
-    bordeHero: "bg-[#FFFDF5] border-2 border-black shadow-[6px_6px_0px_#000]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#000]",
-    bordeOferta: "bg-[#FEF08A] border-2 border-black shadow-[5px_5px_0px_#DC2626]",
-    filtroActivo: "bg-black text-[#FFE600] border-2 border-black shadow-[3px_3px_0px_#DC2626]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#FEF08A]",
+    bannerBg:
+      "bg-gradient-to-r from-rose-600 via-fuchsia-600 to-rose-600 text-white",
+    bordeHero:
+      "bg-slate-900/75 border border-rose-500/60 shadow-[0_0_26px_rgba(244,63,94,0.26)]",
+    bordeCard:
+      "bg-slate-900/75 border border-rose-500/35 hover:border-rose-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-fuchsia-400/75 hover:shadow-[0_0_26px_rgba(217,70,239,0.35)]",
+    filtroActivo:
+      "bg-rose-500 text-white border border-rose-200 shadow-[0_0_16px_rgba(244,63,94,0.65)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-rose-200 border border-rose-400/30 hover:border-rose-300",
     badgeOferta: "💥",
     efecto: "ninguno",
   },
@@ -211,12 +301,18 @@ const TEMAS = {
     subtitulo: "Especial Navidad · En Vivo",
     titulo: "🎄 Figuras 3D · Navidad",
     hero: "🎁 Regala figuras 3D únicas antes que se agoten",
-    bannerBg: "bg-[#16A34A] text-white border-b-2 border-black",
-    bordeHero: "bg-[#FFFDF5] border-2 border-black shadow-[6px_6px_0px_#DC2626]",
-    bordeCard: "bg-white border-2 border-black shadow-[5px_5px_0px_#16A34A]",
-    bordeOferta: "bg-[#FEE2E2] border-2 border-black shadow-[5px_5px_0px_#000]",
-    filtroActivo: "bg-[#DC2626] text-white border-2 border-black shadow-[3px_3px_0px_#000]",
-    filtroInactivo: "bg-white text-black border-2 border-black hover:bg-[#DCFCE7]",
+    bannerBg:
+      "bg-gradient-to-r from-emerald-400 via-rose-500 to-emerald-400 text-slate-950",
+    bordeHero:
+      "bg-slate-900/75 border border-emerald-400/55 shadow-[0_0_26px_rgba(52,211,153,0.24)]",
+    bordeCard:
+      "bg-slate-900/75 border border-emerald-400/35 hover:border-rose-300",
+    bordeOferta:
+      "bg-slate-900/80 border border-rose-400/75 hover:shadow-[0_0_24px_rgba(251,113,133,0.35)]",
+    filtroActivo:
+      "bg-emerald-400 text-slate-950 border border-emerald-200 shadow-[0_0_16px_rgba(52,211,153,0.65)]",
+    filtroInactivo:
+      "bg-slate-900/80 text-emerald-200 border border-emerald-400/30 hover:border-emerald-300",
     badgeOferta: "🎄",
     efecto: "nieve",
   },
@@ -243,11 +339,11 @@ function AdornoTemporada({ efecto, activo }) {
 
   if (efecto === "confeti") {
     const colores = [
-      "bg-[#FFE600]",
-      "bg-[#FF2A85]",
-      "bg-[#00D1FF]",
-      "bg-[#22C55E]",
-      "bg-[#A855F7]",
+      "bg-cyan-400 shadow-[0_0_8px_#22d3ee]",
+      "bg-fuchsia-500 shadow-[0_0_8px_#d946ef]",
+      "bg-amber-300 shadow-[0_0_8px_#fcd34d]",
+      "bg-emerald-400 shadow-[0_0_8px_#34d399]",
+      "bg-pink-500 shadow-[0_0_8px_#ec4899]",
     ];
     return (
       <div className="pointer-events-none fixed inset-0 z-30 overflow-hidden">
@@ -259,7 +355,7 @@ function AdornoTemporada({ efecto, activo }) {
               animationDelay: `${(i % 7) * 0.4}s`,
               animationDuration: `${4 + (i % 4)}s`,
             }}
-            className={`animate-snowfall absolute -top-6 h-3 w-2 border border-black opacity-90 ${
+            className={`animate-snowfall absolute -top-6 h-3 w-2 rounded-sm opacity-90 ${
               colores[i % colores.length]
             }`}
           />
@@ -461,7 +557,14 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen bg-[#F4F1EA] text-black pb-20 selection:bg-[#FFE600] selection:text-black">
+    <main className="relative min-h-screen bg-[#070612] text-slate-100 pb-20 overflow-x-clip selection:bg-fuchsia-500 selection:text-white">
+      {/* Resplandor ambiental tipo neón en el fondo */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-cyan-500/20 blur-[130px]" />
+        <div className="absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-[140px]" />
+        <div className="absolute bottom-0 left-1/3 h-80 w-80 rounded-full bg-violet-600/15 blur-[130px]" />
+      </div>
+
       <AdornoTemporada
         efecto={temaActual.efecto}
         activo={configTienda.mostrar_nieve}
@@ -471,20 +574,20 @@ export default function Home() {
         <div
           className={`${temaActual.bannerBg} px-4 py-2 text-center text-xs sm:text-sm font-black uppercase tracking-wider`}
         >
-          <p>{configTienda.texto_banner}</p>
+          <p className="animate-pulse">{configTienda.texto_banner}</p>
         </div>
       )}
 
-      <header className="sticky top-0 z-20 bg-[#F4F1EA]/95 backdrop-blur border-b-2 border-black px-4 py-3">
+      <header className="sticky top-0 z-20 bg-[#070612]/85 backdrop-blur-md border-b border-cyan-400/25 px-4 py-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-block w-2.5 h-2.5 bg-[#FF2A85] border border-black" />
-              <span className="text-[11px] font-mono font-black uppercase tracking-wider text-neutral-800">
+              <span className="inline-block w-2.5 h-2.5 rounded-full bg-fuchsia-400 shadow-[0_0_10px_#e879f9] animate-pulse" />
+              <span className="text-[11px] font-mono font-bold uppercase tracking-widest text-cyan-300">
                 {temaActual.subtitulo}
               </span>
             </div>
-            <h1 className="text-lg sm:text-2xl font-black tracking-tight uppercase">
+            <h1 className="text-lg sm:text-2xl font-black tracking-tight uppercase text-white drop-shadow-[0_0_12px_rgba(34,211,238,0.4)]">
               {temaActual.titulo}
             </h1>
           </div>
@@ -495,7 +598,7 @@ export default function Home() {
             )}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black text-xs sm:text-sm px-4 py-2.5 border-2 border-black shadow-[4px_4px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#000] transition whitespace-nowrap"
+            className="bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2.5 rounded-xl border border-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.45)] transition whitespace-nowrap"
           >
             WhatsApp Directo
           </a>
@@ -503,17 +606,17 @@ export default function Home() {
       </header>
 
       <section className="max-w-6xl mx-auto px-4 pt-6 pb-5">
-        <div className={`p-5 sm:p-6 ${temaActual.bordeHero}`}>
+        <div className={`rounded-2xl p-5 sm:p-6 ${temaActual.bordeHero}`}>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <span className="inline-block bg-black text-[#FFE600] font-mono text-[11px] font-bold uppercase px-2.5 py-0.5 mb-2">
+              <span className="inline-block rounded-full bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-400/40 font-mono text-[11px] font-bold uppercase px-3 py-0.5 mb-2 shadow-[0_0_12px_rgba(217,70,239,0.25)]">
                 PLA Multicolor · Envíos Perú
               </span>
-              <h2 className="text-2xl sm:text-3xl font-black uppercase leading-tight">
+              <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
                 {temaActual.hero}
               </h2>
-              <p className="text-neutral-700 text-sm font-medium mt-1.5">
-                Elige el número que viste en el Live y cierra tu pedido directo por WhatsApp.
+              <p className="text-slate-300 text-sm mt-1.5">
+                Elige el número que viste en el Live y aparta tu figura directo por WhatsApp.
               </p>
             </div>
 
@@ -523,7 +626,7 @@ export default function Home() {
                 value={busqueda}
                 onChange={(e) => setBusqueda(e.target.value)}
                 placeholder="Buscar figura..."
-                className="w-full bg-white text-black placeholder:text-neutral-500 text-sm font-semibold px-3.5 py-2.5 border-2 border-black shadow-[3px_3px_0px_#000] focus:outline-none focus:bg-[#FFFDF5]"
+                className="w-full rounded-xl bg-slate-950/80 text-white placeholder:text-slate-500 text-sm font-medium px-3.5 py-2.5 border border-cyan-400/35 focus:outline-none focus:border-fuchsia-400 focus:shadow-[0_0_14px_rgba(217,70,239,0.35)] transition"
               />
             </div>
           </div>
@@ -533,7 +636,7 @@ export default function Home() {
               <button
                 key={cat}
                 onClick={() => setFiltro(cat)}
-                className={`px-4 py-1.5 text-xs font-black uppercase tracking-wide whitespace-nowrap transition cursor-pointer ${
+                className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-wide whitespace-nowrap transition cursor-pointer ${
                   filtro === cat ? temaActual.filtroActivo : temaActual.filtroInactivo
                 }`}
               >
@@ -546,15 +649,15 @@ export default function Home() {
 
       <section className="max-w-6xl mx-auto px-4">
         {cargando ? (
-          <div className="bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-8 text-center font-mono font-bold text-sm">
+          <div className="rounded-2xl bg-slate-900/70 border border-cyan-400/30 p-8 text-center font-mono text-sm text-cyan-300">
             CARGANDO CATÁLOGO...
           </div>
         ) : errorMsg ? (
-          <div className="bg-[#FEE2E2] border-2 border-black shadow-[5px_5px_0px_#000] p-8 text-center font-bold text-sm text-red-900">
+          <div className="rounded-2xl bg-rose-950/60 border border-rose-500/50 p-8 text-center font-semibold text-sm text-rose-200">
             {errorMsg}
           </div>
         ) : figurasFiltradas.length === 0 ? (
-          <div className="bg-white border-2 border-black shadow-[5px_5px_0px_#000] p-8 text-center font-semibold text-sm text-neutral-700">
+          <div className="rounded-2xl bg-slate-900/70 border border-cyan-400/30 p-8 text-center text-sm text-slate-300">
             No hay figuras que coincidan con tu búsqueda o categoría.
           </div>
         ) : (
@@ -569,44 +672,44 @@ export default function Home() {
               return (
                 <article
                   key={figura.id}
-                  className={`flex flex-col justify-between transition ${
+                  className={`rounded-2xl overflow-hidden flex flex-col justify-between transition duration-200 ${
                     agotado
-                      ? "bg-neutral-200 border-2 border-black opacity-70"
+                      ? "bg-slate-900/45 border border-slate-800 opacity-65"
                       : tieneOferta
                       ? temaActual.bordeOferta
                       : temaActual.bordeCard
                   }`}
                 >
                   <div>
-                    <div className="relative aspect-square bg-[#EAE6DC] border-b-2 border-black overflow-hidden">
+                    <div className="relative aspect-square bg-slate-950/90 border-b border-cyan-400/20 overflow-hidden">
                       <img
                         src={
                           figura.imagen ||
-                          `https://placehold.co/600x600/EAE6DC/000000?text=${encodeURIComponent(
+                          `https://placehold.co/600x600/070612/22d3ee?text=${encodeURIComponent(
                             codigo
                           )}`
                         }
                         alt={figura.nombre}
-                        className="w-full h-full object-contain p-2"
+                        className="w-full h-full object-contain p-3"
                       />
 
-                      <span className="absolute top-3 left-3 bg-black text-[#FFE600] text-xs font-mono font-black px-2.5 py-1 border-2 border-black">
+                      <span className="absolute top-3 left-3 rounded-lg bg-slate-950/90 text-cyan-300 text-xs font-mono font-bold px-2.5 py-1 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
                         #{codigo}
                       </span>
 
                       <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
                         <span
-                          className={`text-[11px] font-black uppercase px-2.5 py-1 border-2 border-black ${
+                          className={`text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full ${
                             agotado
-                              ? "bg-neutral-300 text-neutral-700"
-                              : "bg-[#FFE600] text-black"
+                              ? "bg-slate-800 text-slate-400 border border-slate-700"
+                              : "bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.55)]"
                           }`}
                         >
                           {agotado ? "Agotado" : figura.badge || "Disponible"}
                         </span>
 
                         {!agotado && tieneOferta && (
-                          <span className="text-[11px] font-black uppercase px-2.5 py-1 bg-[#FF2A85] text-white border-2 border-black">
+                          <span className="text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-fuchsia-500 text-white shadow-[0_0_14px_rgba(217,70,239,0.7)]">
                             {temaActual.badgeOferta} -{descuento}%
                           </span>
                         )}
@@ -614,17 +717,17 @@ export default function Home() {
                     </div>
 
                     <div className="p-4">
-                      <div className="flex items-center justify-between text-[11px] font-mono font-bold uppercase text-neutral-600 mb-1">
+                      <div className="flex items-center justify-between text-[11px] font-mono uppercase text-cyan-300/80 mb-1">
                         <span>{figura.categoria || "General"}</span>
                         {figura.altura && <span>Alto: {figura.altura}</span>}
                       </div>
 
-                      <h3 className="text-lg font-black text-black leading-snug">
+                      <h3 className="text-lg font-extrabold text-white leading-snug">
                         {figura.nombre}
                       </h3>
 
                       {figura.descripcion && (
-                        <p className="text-xs text-neutral-700 font-medium mt-1.5 line-clamp-2">
+                        <p className="text-xs text-slate-300/85 mt-1.5 line-clamp-2">
                           {figura.descripcion}
                         </p>
                       )}
@@ -632,37 +735,39 @@ export default function Home() {
                   </div>
 
                   <div className="px-4 pb-4 pt-1">
-                    <div className="flex items-baseline justify-between gap-2 mb-3 pt-2 border-t-2 border-dashed border-black/25">
+                    <div className="flex items-baseline justify-between gap-2 mb-3 pt-2.5 border-t border-cyan-400/15">
                       <div className="flex items-baseline gap-2">
                         {tienePrecio ? (
                           <>
                             <span
                               className={`text-2xl font-black ${
-                                tieneOferta ? "text-[#E11D48]" : "text-black"
+                                tieneOferta
+                                  ? "text-fuchsia-400 drop-shadow-[0_0_10px_rgba(232,121,249,0.45)]"
+                                  : "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]"
                               }`}
                             >
                               S/ {precioMostrar}
                             </span>
                             {tieneOferta && (
-                              <span className="text-xs font-bold text-neutral-500 line-through">
+                              <span className="text-xs text-slate-500 line-through">
                                 S/ {figura.precio}
                               </span>
                             )}
                           </>
                         ) : (
-                          <span className="text-base font-black uppercase text-black">
+                          <span className="text-base font-extrabold uppercase text-cyan-300">
                             Consultar precio
                           </span>
                         )}
                       </div>
 
                       <span
-                        className={`text-[11px] font-mono font-black px-2 py-0.5 border border-black ${
+                        className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${
                           agotado
-                            ? "bg-neutral-300 text-neutral-700"
+                            ? "bg-slate-800/80 text-slate-400 border-slate-700"
                             : Number(figura.stock) <= 2
-                            ? "bg-[#FED7AA] text-black"
-                            : "bg-[#BBF7D0] text-black"
+                            ? "bg-amber-500/15 text-amber-300 border-amber-400/40"
+                            : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"
                         }`}
                       >
                         {agotado
@@ -676,7 +781,7 @@ export default function Home() {
                     {agotado ? (
                       <button
                         disabled
-                        className="w-full py-3 bg-neutral-300 text-neutral-600 font-black uppercase text-xs border-2 border-black cursor-not-allowed"
+                        className="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold uppercase text-xs border border-slate-700 cursor-not-allowed"
                       >
                         Agotado en este Live
                       </button>
@@ -685,7 +790,7 @@ export default function Home() {
                         href={crearEnlaceWhatsApp(figura, codigo)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block w-full text-center py-3 bg-[#25D366] hover:bg-[#1ebe5d] text-black font-black uppercase text-xs sm:text-sm border-2 border-black shadow-[4px_4px_0px_#000] active:translate-x-0.5 active:translate-y-0.5 active:shadow-[2px_2px_0px_#000] transition"
+                        className="block w-full text-center py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black uppercase text-xs sm:text-sm border border-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.4)] transition"
                       >
                         {tienePrecio ? "Pedir por WhatsApp →" : "Consultar precio →"}
                       </a>
