@@ -1,21 +1,25 @@
-"use client";
+"use client"; // Indica a Next.js que este componente se ejecuta en el navegador (permite hooks y eventos).
 
-import { useEffect, useMemo, useState } from "react";
-import { createClient } from "@supabase/supabase-js";
-import { NieveAnimada } from "@/components/NieveAnimada"; // Cambia a ../components/NieveAnimada si no usas src/
+import { useEffect, useMemo, useState } from "react"; // Hooks de React para efectos, valores memoizados y estado.
+import { createClient } from "@supabase/supabase-js"; // Cliente oficial de Supabase para consultas y RPC.
+import { NieveAnimada } from "@/components/NieveAnimada"; // Efecto de nieve (ajusta la ruta si no usas src/).
 
-const WHATSAPP_NUMBER = "51902304469";
+const WHATSAPP_NUMBER = "51902304469"; // Número de WhatsApp donde se cierran los pedidos del Live.
+const NOMBRE_TIENDA = "STUDIO PRINT 4"; // Nombre base de la marca en encabezado y footer.
+const ANIO_COPYRIGHT = 2026; // Año inicial para el aviso de derechos de autor.
 
+// Instancia de conexión a Supabase usando variables públicas de entorno.
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
+// Catálogo completo de temas visuales (neón + festivos) y sus adornos asociados.
 const TEMAS = {
   normal: {
     subtitulo: "Cyber Live · Catálogo 3D",
-    titulo: "Tienda Figuras 3D",
-    hero: "Aparta tu figura antes que se agote en el Live",
+    titulo: NOMBRE_TIENDA,
+    hero: "Aparta tu figura antes que se agote",
     bannerBg:
       "bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-cyan-400 text-slate-950 border-b border-cyan-300/50",
     bordeHero:
@@ -33,8 +37,8 @@ const TEMAS = {
   },
   anio_nuevo: {
     subtitulo: "Especial Año Nuevo · En Vivo",
-    titulo: "🎆 Figuras 3D · Año Nuevo",
-    hero: "✨ Arranca el año con tus personajes en modo neón",
+    titulo: "🎆 STUDIO PRINT 4 - Figuras 3D · Año Nuevo",
+    hero: "✨ Arranca el año con tus personajes favoritos",
     bannerBg:
       "bg-gradient-to-r from-amber-400 via-fuchsia-500 to-cyan-400 text-slate-950",
     bordeHero:
@@ -52,7 +56,7 @@ const TEMAS = {
   },
   san_valentin: {
     subtitulo: "Especial San Valentín · En Vivo",
-    titulo: "❤️ Figuras 3D · San Valentín",
+    titulo: "❤️ STUDIO PRINT 4 - Figuras 3D · San Valentín",
     hero: "💘 Detalles 3D que brillan en tu vitrina",
     bannerBg:
       "bg-gradient-to-r from-pink-500 via-rose-500 to-fuchsia-500 text-white",
@@ -71,7 +75,7 @@ const TEMAS = {
   },
   dia_mujer: {
     subtitulo: "Especial 8 de Marzo · En Vivo",
-    titulo: "💜 Figuras 3D · Día de la Mujer",
+    titulo: "💜 STUDIO PRINT 4 - Figuras 3D · Día de la Mujer",
     hero: "🌸 Ediciones en PLA con brillo violeta y fucsia",
     bannerBg:
       "bg-gradient-to-r from-fuchsia-600 via-purple-500 to-pink-500 text-white",
@@ -90,8 +94,8 @@ const TEMAS = {
   },
   semana_santa: {
     subtitulo: "Especial Semana Santa · En Vivo",
-    titulo: "🕊️ Figuras 3D · Semana Santa",
-    hero: "Aprovecha el feriado y separa tus favoritas",
+    titulo: "🕊️STUDIO PRINT 4 -  Figuras 3D · Semana Santa",
+    hero: "Aprovecha el feriado y separa tus figuras favoritas",
     bannerBg:
       "bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 text-slate-950",
     bordeHero:
@@ -109,8 +113,8 @@ const TEMAS = {
   },
   dia_trabajador: {
     subtitulo: "Especial 1 de Mayo · En Vivo",
-    titulo: "🛠️ Figuras 3D · Día del Trabajador",
-    hero: "Premia tu setup con piezas de colección",
+    titulo: "🛠️ STUDIO PRINT 4 - Figuras 3D · Día del Trabajador",
+    hero: "Premia tu trabajo con piezas de colección",
     bannerBg:
       "bg-gradient-to-r from-sky-400 via-cyan-300 to-blue-500 text-slate-950",
     bordeHero:
@@ -318,6 +322,7 @@ const TEMAS = {
   },
 };
 
+// Comprueba que el producto tenga un número positivo válido para mostrar precio.
 function tienePrecioValido(figura) {
   if (
     figura.precio === null ||
@@ -330,6 +335,21 @@ function tienePrecioValido(figura) {
   return !Number.isNaN(num) && num > 0;
 }
 
+// Construye la lista de fotos del carrusel: prioriza `imagenes` (text[]), luego `imagen`, luego placeholder.
+function obtenerGaleria(figura, codigo) {
+  const lista = Array.isArray(figura.imagenes)
+    ? figura.imagenes.filter((u) => typeof u === "string" && u.trim() !== "")
+    : [];
+
+  if (lista.length > 0) return lista;
+  if (figura.imagen) return [figura.imagen];
+
+  return [
+    `https://placehold.co/600x600/070612/22d3ee?text=${encodeURIComponent(codigo)}`,
+  ];
+}
+
+// Renderiza partículas o efectos visuales de temporada sin interceptar clics.
 function AdornoTemporada({ efecto, activo }) {
   if (!activo || !efecto || efecto === "ninguno") return null;
 
@@ -427,19 +447,214 @@ function AdornoTemporada({ efecto, activo }) {
   return null;
 }
 
-export default function Home() {
-  const [figuras, setFiguras] = useState([]);
-  const [cargando, setCargando] = useState(true);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [filtro, setFiltro] = useState("Todos");
-  const [busqueda, setBusqueda] = useState("");
+// Tarjeta individual con carrusel propio, precio/oferta, stock y botón de WhatsApp.
+function TarjetaFigura({
+  figura,
+  codigo,
+  temaActual,
+  obtenerPrecioFinal,
+  crearEnlaceWhatsApp,
+}) {
+  const [fotoIdx, setFotoIdx] = useState(0); // Índice de la foto activa en esta tarjeta.
+  const galeria = useMemo(() => obtenerGaleria(figura, codigo), [figura, codigo]);
+  const totalFotos = galeria.length;
+  const indiceSeguro = fotoIdx % totalFotos; // Protege el índice si cambia el tamaño del array.
 
+  const agotado = Number(figura.stock) <= 0;
+  const tienePrecio = tienePrecioValido(figura);
+  const { tieneOferta, precioMostrar, descuento } = obtenerPrecioFinal(figura);
+
+  // Retrocede una foto de forma circular.
+  const verAnterior = () => {
+    setFotoIdx((prev) => (prev - 1 + totalFotos) % totalFotos);
+  };
+
+  // Avanza una foto de forma circular.
+  const verSiguiente = () => {
+    setFotoIdx((prev) => (prev + 1) % totalFotos);
+  };
+
+  return (
+    <article
+      className={`rounded-2xl overflow-hidden flex flex-col justify-between transition duration-200 ${
+        agotado
+          ? "bg-slate-900/45 border border-slate-800 opacity-65"
+          : tieneOferta
+          ? temaActual.bordeOferta
+          : temaActual.bordeCard
+      }`}
+    >
+      <div>
+        <div className="relative aspect-square bg-slate-950/90 border-b border-cyan-400/20 overflow-hidden">
+          <img
+            src={galeria[indiceSeguro]}
+            alt={`${figura.nombre} - foto ${indiceSeguro + 1}`}
+            className="w-full h-full object-contain p-3"
+          />
+
+          {/* Código visible sincronizado con el orden actual del catálogo */}
+          <span className="absolute top-3 left-3 rounded-lg bg-slate-950/90 text-cyan-300 text-xs font-mono font-bold px-2.5 py-1 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
+            #{codigo}
+          </span>
+
+          {/* Etiquetas de disponibilidad y porcentaje de oferta */}
+          <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
+            <span
+              className={`text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full ${
+                agotado
+                  ? "bg-slate-800 text-slate-400 border border-slate-700"
+                  : "bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.55)]"
+              }`}
+            >
+              {agotado ? "Agotado" : figura.badge || "Disponible"}
+            </span>
+
+            {!agotado && tieneOferta && (
+              <span className="text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-fuchsia-500 text-white shadow-[0_0_14px_rgba(217,70,239,0.7)]">
+                {temaActual.badgeOferta} -{descuento}%
+              </span>
+            )}
+          </div>
+
+          {/* Controles del carrusel solo cuando hay más de 1 foto */}
+          {totalFotos > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={verAnterior}
+                aria-label="Foto anterior"
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950/85 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/50 text-cyan-200 flex items-center justify-center text-sm transition cursor-pointer"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                onClick={verSiguiente}
+                aria-label="Foto siguiente"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-950/85 hover:bg-cyan-400 hover:text-slate-950 border border-cyan-400/50 text-cyan-200 flex items-center justify-center text-sm transition cursor-pointer"
+              >
+                ›
+              </button>
+
+              <div className="absolute bottom-2.5 inset-x-0 flex items-center justify-center gap-1.5">
+                {galeria.map((_, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => setFotoIdx(i)}
+                    aria-label={`Ver foto ${i + 1}`}
+                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                      i === indiceSeguro
+                        ? "w-5 bg-cyan-400 shadow-[0_0_8px_#22d3ee]"
+                        : "w-1.5 bg-slate-600 hover:bg-fuchsia-400"
+                    }`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+
+        <div className="p-4">
+          <div className="flex items-center justify-between text-[11px] font-mono uppercase text-cyan-300/80 mb-1">
+            <span>{figura.categoria || "General"}</span>
+            {figura.altura && <span>Alto: {figura.altura}</span>}
+          </div>
+
+          <h3 className="text-lg font-extrabold text-white leading-snug">
+            {figura.nombre}
+          </h3>
+
+          {figura.descripcion && (
+            <p className="text-xs text-slate-300/85 mt-1.5 line-clamp-2">
+              {figura.descripcion}
+            </p>
+          )}
+        </div>
+      </div>
+
+      <div className="px-4 pb-4 pt-1">
+        <div className="flex items-baseline justify-between gap-2 mb-3 pt-2.5 border-t border-cyan-400/15">
+          <div className="flex items-baseline gap-2">
+            {tienePrecio ? (
+              <>
+                <span
+                  className={`text-2xl font-black ${
+                    tieneOferta
+                      ? "text-fuchsia-400 drop-shadow-[0_0_10px_rgba(232,121,249,0.45)]"
+                      : "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]"
+                  }`}
+                >
+                  S/ {precioMostrar}
+                </span>
+                {tieneOferta && (
+                  <span className="text-xs text-slate-500 line-through">
+                    S/ {figura.precio}
+                  </span>
+                )}
+              </>
+            ) : (
+              <span className="text-base font-extrabold uppercase text-cyan-300">
+                Consultar precio
+              </span>
+            )}
+          </div>
+
+          <span
+            className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${
+              agotado
+                ? "bg-slate-800/80 text-slate-400 border-slate-700"
+                : Number(figura.stock) <= 2
+                ? "bg-amber-500/15 text-amber-300 border-amber-400/40"
+                : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"
+            }`}
+          >
+            {agotado
+              ? "Sin stock"
+              : `${figura.stock} ${
+                  Number(figura.stock) === 1 ? "und." : "unds."
+                }`}
+          </span>
+        </div>
+
+        {agotado ? (
+          <button
+            disabled
+            className="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold uppercase text-xs border border-slate-700 cursor-not-allowed"
+          >
+            Agotado en este Live
+          </button>
+        ) : (
+          <a
+            href={crearEnlaceWhatsApp(figura, codigo)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block w-full text-center py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black uppercase text-xs sm:text-sm border border-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.4)] transition"
+          >
+            {tienePrecio ? "Pedir por WhatsApp →" : "Consultar precio →"}
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
+
+export default function Home() {
+  const [figuras, setFiguras] = useState([]); // Lista completa de productos desde Supabase.
+  const [cargando, setCargando] = useState(true); // Estado de carga inicial.
+  const [errorMsg, setErrorMsg] = useState(""); // Mensaje de error si falla la consulta.
+  const [filtro, setFiltro] = useState("Todos"); // Categoría activa en los filtros.
+  const [busqueda, setBusqueda] = useState(""); // Texto del buscador rápido.
+  const [visitas, setVisitas] = useState(null); // Contador acumulado de visitantes.
+
+  // Configuración visual activa de la tienda (banner, tema y efecto).
   const [configTienda, setConfigTienda] = useState({
     tema_activo: "normal",
     texto_banner: "",
     mostrar_nieve: false,
   });
 
+  // Carga en paralelo el catálogo y la configuración activa al montar la página.
   useEffect(() => {
     async function cargarDatos() {
       setCargando(true);
@@ -475,6 +690,56 @@ export default function Home() {
     cargarDatos();
   }, []);
 
+  // Registra una visita por sesión en Supabase (RPC/tabla) con respaldo local en localStorage.
+  useEffect(() => {
+    let cancelado = false;
+
+    async function registrarVisita() {
+      const claveSesion = "visita_registrada_tienda_3d";
+      const yaContada =
+        typeof window !== "undefined" && sessionStorage.getItem(claveSesion);
+
+      try {
+        if (!yaContada) {
+          const { data, error } = await supabase.rpc("incrementar_visitas");
+          if (!error && data != null) {
+            if (!cancelado) setVisitas(Number(data));
+            sessionStorage.setItem(claveSesion, "1");
+            return;
+          }
+        }
+
+        const { data: row, error: errRead } = await supabase
+          .from("estadisticas_tienda")
+          .select("visitas")
+          .eq("id", 1)
+          .single();
+
+        if (!errRead && row?.visitas != null) {
+          if (!cancelado) setVisitas(Number(row.visitas));
+          return;
+        }
+      } catch {
+        // Si aún no existe la tabla o RPC en Supabase, se pasa al respaldo local.
+      }
+
+      if (typeof window !== "undefined") {
+        const localKey = "visitas_locales_tienda_3d";
+        const actual = Number(localStorage.getItem(localKey) || "0");
+        const siguiente = yaContada ? Math.max(actual, 1) : actual + 1;
+        localStorage.setItem(localKey, String(siguiente));
+        if (!yaContada) sessionStorage.setItem(claveSesion, "1");
+        if (!cancelado) setVisitas(siguiente);
+      }
+    }
+
+    registrarVisita();
+    return () => {
+      cancelado = true;
+    };
+  }, []);
+
+  // Obtiene categorías únicas a partir de las figuras cargadas (evita categorías vacías).
   const categorias = useMemo(() => {
     const mapa = new Map();
     for (const f of figuras || []) {
@@ -491,6 +756,7 @@ export default function Home() {
     ];
   }, [figuras]);
 
+  // Si el filtro activo deja de existir (por ejemplo, tras borrar una categoría), vuelve a "Todos".
   useEffect(() => {
     if (
       filtro !== "Todos" &&
@@ -502,6 +768,7 @@ export default function Home() {
 
   const temaActual = TEMAS[configTienda.tema_activo] || TEMAS.normal;
 
+  // Filtra las figuras en memoria por categoría y término de búsqueda.
   const figurasFiltradas = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
     return (figuras || []).filter((f) => {
@@ -518,6 +785,7 @@ export default function Home() {
     });
   }, [figuras, filtro, busqueda]);
 
+  // Calcula si aplica oferta válida y el porcentaje de descuento redondeado.
   const obtenerPrecioFinal = (figura) => {
     if (!tienePrecioValido(figura)) {
       return { tieneOferta: false, precioMostrar: null, descuento: 0 };
@@ -537,6 +805,7 @@ export default function Home() {
     };
   };
 
+  // Genera la URL de WhatsApp con el mensaje formateado para el Live.
   const crearEnlaceWhatsApp = (figura, codigoVisible) => {
     const codigo = codigoVisible || figura.codigo || `FIG-${figura.id}`;
     const tienePrecio = tienePrecioValido(figura);
@@ -556,9 +825,11 @@ export default function Home() {
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(mensaje)}`;
   };
 
+  const anioActual = Math.max(ANIO_COPYRIGHT, new Date().getFullYear());
+
   return (
-    <main className="relative min-h-screen bg-[#070612] text-slate-100 pb-20 overflow-x-clip selection:bg-fuchsia-500 selection:text-white">
-      {/* Resplandor ambiental tipo neón en el fondo */}
+    <main className="relative min-h-screen bg-[#070612] text-slate-100 pb-16 overflow-x-clip selection:bg-fuchsia-500 selection:text-white">
+      {/* Luces ambientales del fondo neón */}
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-32 -left-24 h-96 w-96 rounded-full bg-cyan-500/20 blur-[130px]" />
         <div className="absolute top-1/3 -right-24 h-96 w-96 rounded-full bg-fuchsia-600/20 blur-[140px]" />
@@ -616,7 +887,7 @@ export default function Home() {
                 {temaActual.hero}
               </h2>
               <p className="text-slate-300 text-sm mt-1.5">
-                Elige el número que viste en el Live y aparta tu figura directo por WhatsApp.
+                Elige la figura que viste en el Live y aparta directo por WhatsApp.
               </p>
             </div>
 
@@ -662,146 +933,38 @@ export default function Home() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {figurasFiltradas.map((figura, index) => {
-              const agotado = Number(figura.stock) <= 0;
-              const codigo = String(index + 1).padStart(2, "0");
-              const tienePrecio = tienePrecioValido(figura);
-              const { tieneOferta, precioMostrar, descuento } =
-                obtenerPrecioFinal(figura);
-
-              return (
-                <article
-                  key={figura.id}
-                  className={`rounded-2xl overflow-hidden flex flex-col justify-between transition duration-200 ${
-                    agotado
-                      ? "bg-slate-900/45 border border-slate-800 opacity-65"
-                      : tieneOferta
-                      ? temaActual.bordeOferta
-                      : temaActual.bordeCard
-                  }`}
-                >
-                  <div>
-                    <div className="relative aspect-square bg-slate-950/90 border-b border-cyan-400/20 overflow-hidden">
-                      <img
-                        src={
-                          figura.imagen ||
-                          `https://placehold.co/600x600/070612/22d3ee?text=${encodeURIComponent(
-                            codigo
-                          )}`
-                        }
-                        alt={figura.nombre}
-                        className="w-full h-full object-contain p-3"
-                      />
-
-                      <span className="absolute top-3 left-3 rounded-lg bg-slate-950/90 text-cyan-300 text-xs font-mono font-bold px-2.5 py-1 border border-cyan-400/50 shadow-[0_0_12px_rgba(34,211,238,0.3)]">
-                        #{codigo}
-                      </span>
-
-                      <div className="absolute top-3 right-3 flex flex-col items-end gap-1.5">
-                        <span
-                          className={`text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-full ${
-                            agotado
-                              ? "bg-slate-800 text-slate-400 border border-slate-700"
-                              : "bg-cyan-400 text-slate-950 shadow-[0_0_12px_rgba(34,211,238,0.55)]"
-                          }`}
-                        >
-                          {agotado ? "Agotado" : figura.badge || "Disponible"}
-                        </span>
-
-                        {!agotado && tieneOferta && (
-                          <span className="text-[11px] font-black uppercase px-2.5 py-1 rounded-full bg-fuchsia-500 text-white shadow-[0_0_14px_rgba(217,70,239,0.7)]">
-                            {temaActual.badgeOferta} -{descuento}%
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="p-4">
-                      <div className="flex items-center justify-between text-[11px] font-mono uppercase text-cyan-300/80 mb-1">
-                        <span>{figura.categoria || "General"}</span>
-                        {figura.altura && <span>Alto: {figura.altura}</span>}
-                      </div>
-
-                      <h3 className="text-lg font-extrabold text-white leading-snug">
-                        {figura.nombre}
-                      </h3>
-
-                      {figura.descripcion && (
-                        <p className="text-xs text-slate-300/85 mt-1.5 line-clamp-2">
-                          {figura.descripcion}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="px-4 pb-4 pt-1">
-                    <div className="flex items-baseline justify-between gap-2 mb-3 pt-2.5 border-t border-cyan-400/15">
-                      <div className="flex items-baseline gap-2">
-                        {tienePrecio ? (
-                          <>
-                            <span
-                              className={`text-2xl font-black ${
-                                tieneOferta
-                                  ? "text-fuchsia-400 drop-shadow-[0_0_10px_rgba(232,121,249,0.45)]"
-                                  : "text-cyan-300 drop-shadow-[0_0_10px_rgba(34,211,238,0.35)]"
-                              }`}
-                            >
-                              S/ {precioMostrar}
-                            </span>
-                            {tieneOferta && (
-                              <span className="text-xs text-slate-500 line-through">
-                                S/ {figura.precio}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="text-base font-extrabold uppercase text-cyan-300">
-                            Consultar precio
-                          </span>
-                        )}
-                      </div>
-
-                      <span
-                        className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-md border ${
-                          agotado
-                            ? "bg-slate-800/80 text-slate-400 border-slate-700"
-                            : Number(figura.stock) <= 2
-                            ? "bg-amber-500/15 text-amber-300 border-amber-400/40"
-                            : "bg-emerald-500/15 text-emerald-300 border-emerald-400/40"
-                        }`}
-                      >
-                        {agotado
-                          ? "Sin stock"
-                          : `${figura.stock} ${
-                              Number(figura.stock) === 1 ? "und." : "unds."
-                            }`}
-                      </span>
-                    </div>
-
-                    {agotado ? (
-                      <button
-                        disabled
-                        className="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-bold uppercase text-xs border border-slate-700 cursor-not-allowed"
-                      >
-                        Agotado en este Live
-                      </button>
-                    ) : (
-                      <a
-                        href={crearEnlaceWhatsApp(figura, codigo)}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="block w-full text-center py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black uppercase text-xs sm:text-sm border border-emerald-200 shadow-[0_0_18px_rgba(52,211,153,0.4)] transition"
-                      >
-                        {tienePrecio ? "Pedir por WhatsApp →" : "Consultar precio →"}
-                      </a>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
+            {figurasFiltradas.map((figura, index) => (
+              <TarjetaFigura
+                key={figura.id}
+                figura={figura}
+                codigo={String(index + 1).padStart(2, "0")}
+                temaActual={temaActual}
+                obtenerPrecioFinal={obtenerPrecioFinal}
+                crearEnlaceWhatsApp={crearEnlaceWhatsApp}
+              />
+            ))}
           </div>
         )}
       </section>
+
+      <footer className="max-w-6xl mx-auto px-4 mt-14">
+        <div className="rounded-2xl bg-slate-900/75 backdrop-blur border border-cyan-400/30 px-5 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-300">
+          <p className="text-center sm:text-left">
+            © {ANIO_COPYRIGHT === anioActual ? anioActual : `${ANIO_COPYRIGHT}–${anioActual}`}{" "}
+            <span className="text-white font-bold">{NOMBRE_TIENDA}</span>. Todos los derechos reservados.
+          </p>
+
+          <div className="inline-flex items-center gap-2 rounded-full bg-slate-950/80 border border-fuchsia-400/40 px-3.5 py-1.5 font-mono text-cyan-300">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+            <span>
+              Visitantes:{" "}
+              <strong className="text-white tabular-nums">
+                {visitas === null ? "..." : visitas.toLocaleString("es-PE")}
+              </strong>
+            </span>
+          </div>
+        </div>
+      </footer>
     </main>
   );
 }

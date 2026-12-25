@@ -1,16 +1,21 @@
-"use client";
+"use client"; // Ejecuta el panel en el navegador para manejar sesión, formularios y subidas a Supabase.
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
+import { useEffect, useState } from "react"; // Hooks de estado y ciclo de vida.
+import Link from "next/link"; // Navegación interna de Next.js sin recargar la app.
+import { createClient } from "@supabase/supabase-js"; // Cliente de Supabase para Auth, DB y Storage.
 
+// Instancia del cliente usando las variables públicas configuradas en el entorno.
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 );
 
-const CATEGORIAS_BASE = ["Anime", "Articuladas", "Llaveros", "Temporada"];
+const CATEGORIAS_BASE = []; // Vacío para que el panel refleje exactamente la tabla `categorias`.
+const MAX_FOTOS = 3; // Límite máximo de imágenes permitidas por galería de figura.
+const MARCA_DE_AGUA_TEXTO = "STUDIO PRINT 4"; // Texto fijo de autoría quemado al subir.
+const MAX_LADO_IMAGEN = 1200; // Límite de resolución para cuidar Storage y egress.
 
+// Extrae la ruta interna dentro del bucket `figuras-3d` a partir de una URL pública.
 function extraerRutaStorage(urlImagen) {
   if (!urlImagen) return null;
   const marcador = "/object/public/figuras-3d/";
@@ -19,7 +24,102 @@ function extraerRutaStorage(urlImagen) {
   return decodeURIComponent(urlImagen.slice(idx + marcador.length).split("?")[0]);
 }
 
+// Redimensiona y estampa la marca de agua `STUDIO PRINT 4` en la esquina inferior derecha.
+async function aplicarMarcaDeAgua(archivo, texto = MARCA_DE_AGUA_TEXTO) {
+  if (!archivo || !archivo.type?.startsWith("image/")) {
+    throw new Error("El archivo seleccionado no es una imagen válida.");
+  }
+
+  let bitmap;
+  try {
+    bitmap = await createImageBitmap(archivo);
+  } catch {
+    throw new Error(`No se pudo leer la imagen "${archivo.name}".`);
+  }
+
+  try {
+    const escala = Math.min(
+      1,
+      MAX_LADO_IMAGEN / Math.max(bitmap.width, bitmap.height)
+    );
+    const ancho = Math.max(1, Math.round(bitmap.width * escala));
+    const alto = Math.max(1, Math.round(bitmap.height * escala));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = ancho;
+    canvas.height = alto;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) {
+      throw new Error("No se pudo inicializar el procesador de imagen.");
+    }
+
+    // Fondo base para evitar bordes negros si el original es PNG transparente.
+    ctx.fillStyle = "#070612";
+    ctx.fillRect(0, 0, ancho, alto);
+    ctx.drawImage(bitmap, 0, 0, ancho, alto);
+
+    // Sello discreto en esquina inferior derecha con alto contraste en fondos claros/oscuros.
+    const tamFuente = Math.max(14, Math.min(44, Math.round(ancho * 0.032)));
+    const margenX = Math.max(12, Math.round(ancho * 0.03));
+    const margenY = Math.max(12, Math.round(alto * 0.03));
+
+    ctx.save();
+    ctx.font = `800 ${tamFuente}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "bottom";
+
+    const textoAncho = ctx.measureText(texto).width;
+    const pillAncho = textoAncho + tamFuente * 1.1;
+    const pillAlto = tamFuente * 1.65;
+    const pillX = ancho - margenX - pillAncho;
+    const pillY = alto - margenY - pillAlto;
+
+    // Pastilla semitransparente para legibilidad sin tapar la figura.
+    ctx.fillStyle = "rgba(7, 6, 18, 0.52)";
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") {
+      ctx.roundRect(pillX, pillY, pillAncho, pillAlto, 10);
+    } else {
+      ctx.rect(pillX, pillY, pillAncho, pillAlto);
+    }
+    ctx.fill();
+
+    // Borde fino neón sutil.
+    ctx.strokeStyle = "rgba(34, 211, 238, 0.45)";
+    ctx.lineWidth = Math.max(1, Math.round(tamFuente * 0.06));
+    ctx.stroke();
+
+    // Texto de marca de agua.
+    ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+    ctx.fillText(
+      texto,
+      ancho - margenX - tamFuente * 0.55,
+      alto - margenY - tamFuente * 0.35
+    );
+    ctx.restore();
+
+    const blob = await new Promise((resolve) => {
+      canvas.toBlob(resolve, "image/jpeg", 0.82);
+    });
+
+    if (!blob) {
+      throw new Error("No se pudo comprimir la imagen con marca de agua.");
+    }
+
+    const nombreBase = archivo.name.replace(/\.[^.]+$/, "") || "figura";
+    return new File([blob], `${nombreBase}-studio-print-4.jpg`, {
+      type: "image/jpeg",
+    });
+  } finally {
+    if (typeof bitmap.close === "function") {
+      bitmap.close();
+    }
+  }
+}
+
 export default function AdminPage() {
+  // Estado de autenticación y formulario de acceso.
   const [sesion, setSesion] = useState(null);
   const [listoParaLogin, setListoParaLogin] = useState(false);
   const [email, setEmail] = useState("");
@@ -27,13 +127,16 @@ export default function AdminPage() {
   const [errorLogin, setErrorLogin] = useState("");
   const [iniciandoSesion, setIniciandoSesion] = useState(false);
 
+  // Pestaña activa del panel: temporadas | nueva | categorias | foto | editar.
   const [seccionActiva, setSeccionActiva] = useState("temporadas");
 
+  // Estado de categorías.
   const [categorias, setCategorias] = useState([]);
   const [nuevaCategoria, setNuevaCategoria] = useState("");
   const [mensajeCategoria, setMensajeCategoria] = useState("");
   const [eliminandoCategoria, setEliminandoCategoria] = useState("");
 
+  // Estado de temporadas y banner superior.
   const [temas, setTemas] = useState([]);
   const [seleccionadoId, setSeleccionadoId] = useState("");
   const [textoBanner, setTextoBanner] = useState("");
@@ -42,12 +145,15 @@ export default function AdminPage() {
   const [guardando, setGuardando] = useState(false);
   const [mensaje, setMensaje] = useState("");
 
+  // Estado para subir o limpiar fotos de una figura existente.
   const [productos, setProductos] = useState([]);
   const [figuraSeleccionadaId, setFiguraSeleccionadaId] = useState("");
-  const [archivoFoto, setArchivoFoto] = useState(null);
+  const [archivosFoto, setArchivosFoto] = useState([]);
   const [subiendoFoto, setSubiendoFoto] = useState(false);
+  const [limpiandoGaleria, setLimpiandoGaleria] = useState(false);
   const [mensajeFoto, setMensajeFoto] = useState("");
 
+  // Estado para editar o eliminar una figura existente.
   const [figuraEditarId, setFiguraEditarId] = useState("");
   const [nuevoNombre, setNuevoNombre] = useState("");
   const [nuevoPrecio, setNuevoPrecio] = useState("");
@@ -59,16 +165,18 @@ export default function AdminPage() {
   const [eliminandoFigura, setEliminandoFigura] = useState(false);
   const [mensajeEdicion, setMensajeEdicion] = useState("");
 
+  // Estado para crear una figura nueva.
   const [nombreNueva, setNombreNueva] = useState("");
   const [precioNueva, setPrecioNueva] = useState("");
   const [alturaNueva, setAlturaNueva] = useState("");
   const [stockNueva, setStockNueva] = useState("1");
   const [categoriaNueva, setCategoriaNueva] = useState("");
   const [descripcionNueva, setDescripcionNueva] = useState("");
-  const [fotoNueva, setFotoNueva] = useState(null);
+  const [fotosNueva, setFotosNueva] = useState([]);
   const [guardandoNueva, setGuardandoNueva] = useState(false);
   const [mensajeNueva, setMensajeNueva] = useState("");
 
+  // Vuelve a consultar `productos` en Supabase para mantener sincronizada la tabla en pantalla.
   const recargarProductos = async () => {
     const { data, error } = await supabase
       .from("productos")
@@ -84,6 +192,7 @@ export default function AdminPage() {
     return lista;
   };
 
+  // Verifica la sesión actual y escucha cambios de login/logout en Supabase Auth.
   useEffect(() => {
     let activo = true;
 
@@ -106,6 +215,7 @@ export default function AdminPage() {
     };
   }, []);
 
+  // Carga temporadas, productos y categorías una vez autenticado el usuario.
   useEffect(() => {
     if (!sesion) return;
     let activo = true;
@@ -135,6 +245,7 @@ export default function AdminPage() {
         setFiguraSeleccionadaId((prev) => prev || String(listaProductos[0].id));
       }
 
+      // Unifica categorías de BD, categorías usadas en productos y categorías base sin duplicados.
       const mapaCats = new Map();
       if (!catsRes.error && catsRes.data) {
         for (const c of catsRes.data) {
@@ -167,6 +278,7 @@ export default function AdminPage() {
     };
   }, [sesion]);
 
+  // Calcula el menor número positivo libre para asignar un código nuevo.
   const obtenerSiguienteNumeroCodigo = () => {
     const usados = new Set(
       productos
@@ -181,15 +293,20 @@ export default function AdminPage() {
     return candidato;
   };
 
+  // Aplica marca de agua, sube al bucket `figuras-3d` y devuelve su URL pública.
   const subirImagenStorage = async (archivo, prefijo) => {
-    const extension = archivo.name.split(".").pop()?.toLowerCase() || "jpg";
+    const archivoConMarca = await aplicarMarcaDeAgua(archivo, MARCA_DE_AGUA_TEXTO);
     const nombreArchivo = `${prefijo}-${Date.now()}-${Math.random()
       .toString(36)
-      .slice(2, 7)}.${extension}`;
+      .slice(2, 7)}.jpg`;
 
     const { error: errorSubida } = await supabase.storage
       .from("figuras-3d")
-      .upload(nombreArchivo, archivo, { cacheControl: "3600", upsert: false });
+      .upload(nombreArchivo, archivoConMarca, {
+        cacheControl: "3600",
+        upsert: false,
+        contentType: "image/jpeg",
+      });
 
     if (errorSubida) {
       throw new Error(`No se pudo subir la imagen: ${errorSubida.message}`);
@@ -202,6 +319,19 @@ export default function AdminPage() {
     return urlData.publicUrl;
   };
 
+  // Sube hasta MAX_FOTOS imágenes en paralelo con Promise.all.
+  const subirImagenesStorage = async (archivos, prefijo) => {
+    const lista = Array.from(archivos || []).slice(0, MAX_FOTOS);
+    if (lista.length === 0) return [];
+
+    return Promise.all(
+      lista.map((archivo, idx) =>
+        subirImagenStorage(archivo, `${prefijo}-${idx + 1}`)
+      )
+    );
+  };
+
+  // Inicia sesión con correo y contraseña en Supabase Auth.
   const iniciarSesion = async (e) => {
     e.preventDefault();
     setIniciandoSesion(true);
@@ -216,6 +346,7 @@ export default function AdminPage() {
     setIniciandoSesion(false);
   };
 
+  // Cierra sesión y limpia mensajes temporales del panel.
   const cerrarSesion = async () => {
     await supabase.auth.signOut();
     setSesion(null);
@@ -228,6 +359,7 @@ export default function AdminPage() {
     setMensajeCategoria("");
   };
 
+  // Crea una nueva categoría en Supabase.
   const manejarAgregarCategoria = async (e) => {
     e.preventDefault();
     const limpia = nuevaCategoria.trim();
@@ -261,6 +393,7 @@ export default function AdminPage() {
     );
   };
 
+  // Limpia la categoría en productos asociados y borra la categoría.
   const manejarEliminarCategoria = async (cat) => {
     setMensajeCategoria("");
     setEliminandoCategoria(cat.nombre);
@@ -276,8 +409,16 @@ export default function AdminPage() {
       }
 
       if (cat.id != null) {
-        const { error: errCat } = await supabase.from("categorias").delete().eq("id", cat.id);
+        const { data: borrados, error: errCat } = await supabase
+          .from("categorias")
+          .delete()
+          .eq("id", cat.id)
+          .select("id");
+
         if (errCat) throw new Error(`No se pudo eliminar categoría: ${errCat.message}`);
+        if (!borrados || borrados.length === 0) {
+          throw new Error("Supabase no borró la categoría (revisa RLS DELETE).");
+        }
       } else {
         await supabase.from("categorias").delete().ilike("nombre", cat.nombre);
       }
@@ -300,6 +441,7 @@ export default function AdminPage() {
     }
   };
 
+  // Sincroniza banner y efecto al cambiar la temporada en el selector.
   const manejarCambioSelect = (e) => {
     const nuevoId = e.target.value;
     setSeleccionadoId(nuevoId);
@@ -312,6 +454,7 @@ export default function AdminPage() {
     }
   };
 
+  // Apaga todas las temporadas y activa la elegida en `configuracion_tienda`.
   const guardarTemporada = async (e) => {
     e.preventDefault();
     if (!seleccionadoId) return;
@@ -357,10 +500,11 @@ export default function AdminPage() {
     setGuardando(false);
   };
 
+  // Sube fotos y las acumula en `imagenes` (hasta MAX_FOTOS) sin borrar las anteriores.
   const manejarSubidaFoto = async (e) => {
     e.preventDefault();
-    if (!figuraSeleccionadaId || !archivoFoto) {
-      setMensajeFoto("Selecciona una figura y una imagen primero.");
+    if (!figuraSeleccionadaId || archivosFoto.length === 0) {
+      setMensajeFoto("Selecciona una figura y entre 1 y 3 imágenes primero.");
       return;
     }
 
@@ -368,25 +512,108 @@ export default function AdminPage() {
     setMensajeFoto("");
 
     try {
-      const urlPublica = await subirImagenStorage(archivoFoto, `figura-${figuraSeleccionadaId}`);
+      const figuraActual = productos.find(
+        (p) => String(p.id) === String(figuraSeleccionadaId)
+      );
+
+      const previas = Array.isArray(figuraActual?.imagenes)
+        ? figuraActual.imagenes.filter((u) => typeof u === "string" && u.trim() !== "")
+        : figuraActual?.imagen
+        ? [figuraActual.imagen]
+        : [];
+
+      const urlsPublicas = await subirImagenesStorage(
+        archivosFoto,
+        `figura-${figuraSeleccionadaId}`
+      );
+
+      const galeriaFinal = Array.from(new Set([...previas, ...urlsPublicas])).slice(
+        -MAX_FOTOS
+      );
+
       const { error: errorDb } = await supabase
         .from("productos")
-        .update({ imagen: urlPublica })
+        .update({
+          imagen: galeriaFinal[0] || urlsPublicas[0],
+          imagenes: galeriaFinal,
+        })
         .eq("id", Number(figuraSeleccionadaId));
 
       if (errorDb) throw new Error(`No se guardó en productos: ${errorDb.message}`);
 
       await recargarProductos();
-      setArchivoFoto(null);
+      setArchivosFoto([]);
       e.target.reset();
-      setMensajeFoto("¡Foto subida y vinculada a la figura!");
+      setMensajeFoto(
+        `¡Galería actualizada con marca ${MARCA_DE_AGUA_TEXTO}! Ahora tiene ${galeriaFinal.length} ${
+          galeriaFinal.length === 1 ? "foto" : "fotos"
+        }.`
+      );
     } catch (err) {
-      setMensajeFoto(err.message || "Ocurrió un error al subir la foto.");
+      setMensajeFoto(err.message || "Ocurrió un error al subir las fotos.");
     } finally {
       setSubiendoFoto(false);
     }
   };
 
+  // Elimina las fotos del bucket (si aplican) y vacía `imagen` e `imagenes` en la BD.
+  const manejarLimpiarGaleria = async () => {
+    if (!figuraSeleccionadaId) {
+      setMensajeFoto("Selecciona una figura primero.");
+      return;
+    }
+
+    const figuraActual = productos.find(
+      (p) => String(p.id) === String(figuraSeleccionadaId)
+    );
+    const confirmar = window.confirm(
+      `¿Limpiar todas las fotos de "${figuraActual?.nombre || "esta figura"}"? Se eliminarán del catálogo.`
+    );
+    if (!confirmar) return;
+
+    setLimpiandoGaleria(true);
+    setMensajeFoto("");
+
+    try {
+      const urlsABorrar = new Set();
+      if (figuraActual?.imagen) urlsABorrar.add(figuraActual.imagen);
+      if (Array.isArray(figuraActual?.imagenes)) {
+        for (const u of figuraActual.imagenes) {
+          if (u) urlsABorrar.add(u);
+        }
+      }
+
+      const rutasStorage = Array.from(urlsABorrar)
+        .map((u) => extraerRutaStorage(u))
+        .filter(Boolean);
+
+      if (rutasStorage.length > 0) {
+        await supabase.storage.from("figuras-3d").remove(rutasStorage);
+      }
+
+      const { error: errorDb } = await supabase
+        .from("productos")
+        .update({
+          imagen: null,
+          imagenes: [],
+        })
+        .eq("id", Number(figuraSeleccionadaId));
+
+      if (errorDb) {
+        throw new Error(`No se pudo limpiar la galería: ${errorDb.message}`);
+      }
+
+      await recargarProductos();
+      setArchivosFoto([]);
+      setMensajeFoto("Galería limpiada. Ya puedes subir nuevas fotos.");
+    } catch (err) {
+      setMensajeFoto(err.message || "Error al limpiar la galería.");
+    } finally {
+      setLimpiandoGaleria(false);
+    }
+  };
+
+  // Rellena el formulario de edición con los datos actuales de la figura elegida.
   const manejarSeleccionEditar = (e) => {
     const id = e.target.value;
     setFiguraEditarId(id);
@@ -401,6 +628,7 @@ export default function AdminPage() {
     setNuevaDescripcion(figura?.descripcion ?? "");
   };
 
+  // Guarda cambios de texto, precio, altura, stock y categoría en `productos`.
   const manejarGuardarEdicion = async (e) => {
     e.preventDefault();
     if (!figuraEditarId) {
@@ -453,6 +681,7 @@ export default function AdminPage() {
     }
   };
 
+  // Elimina la figura de la BD, limpia sus archivos en Storage y recarga la lista.
   const manejarEliminarFigura = async (id) => {
     if (!id) return;
 
@@ -482,9 +711,19 @@ export default function AdminPage() {
         );
       }
 
-      const rutaStorage = extraerRutaStorage(figura?.imagen);
-      if (rutaStorage) {
-        await supabase.storage.from("figuras-3d").remove([rutaStorage]);
+      const urlsABorrar = new Set();
+      if (figura?.imagen) urlsABorrar.add(figura.imagen);
+      if (Array.isArray(figura?.imagenes)) {
+        for (const u of figura.imagenes) {
+          if (u) urlsABorrar.add(u);
+        }
+      }
+      const rutasStorage = Array.from(urlsABorrar)
+        .map((u) => extraerRutaStorage(u))
+        .filter(Boolean);
+
+      if (rutasStorage.length > 0) {
+        await supabase.storage.from("figuras-3d").remove(rutasStorage);
       }
 
       const lista = await recargarProductos();
@@ -509,6 +748,7 @@ export default function AdminPage() {
     }
   };
 
+  // Crea una figura nueva con hasta MAX_FOTOS imágenes y resetea el formulario.
   const manejarAgregarIndividual = async (e) => {
     e.preventDefault();
     setGuardandoNueva(true);
@@ -530,11 +770,7 @@ export default function AdminPage() {
         stockNueva === "" ? 0 : Math.max(0, Math.floor(Number(stockNueva)));
       if (Number.isNaN(stockVal)) throw new Error("Ingresa un stock válido.");
 
-      let urlImagen = null;
-      if (fotoNueva) {
-        urlImagen = await subirImagenStorage(fotoNueva, "nueva-figura");
-      }
-
+      const urlsImagen = await subirImagenesStorage(fotosNueva, "nueva-figura");
       const codigoGenerado = String(obtenerSiguienteNumeroCodigo());
       const categoriaLimpia = categoriaNueva.trim() || null;
 
@@ -549,7 +785,8 @@ export default function AdminPage() {
             stock: stockVal,
             categoria: categoriaLimpia,
             descripcion: descripcionNueva.trim() || null,
-            imagen: urlImagen,
+            imagen: urlsImagen[0] || null,
+            imagenes: urlsImagen,
           },
         ])
         .select()
@@ -565,12 +802,12 @@ export default function AdminPage() {
       setStockNueva("1");
       setCategoriaNueva("");
       setDescripcionNueva("");
-      setFotoNueva(null);
+      setFotosNueva([]);
       e.target.reset();
       setMensajeNueva(
         categoriaLimpia
-          ? `¡Figura #${codigoGenerado} agregada en "${categoriaLimpia}"!`
-          : `¡Figura #${codigoGenerado} agregada al catálogo!`
+          ? `¡Figura #${codigoGenerado} agregada en "${categoriaLimpia}" (${urlsImagen.length} fotos con ${MARCA_DE_AGUA_TEXTO})!`
+          : `¡Figura #${codigoGenerado} agregada al catálogo (${urlsImagen.length} fotos con ${MARCA_DE_AGUA_TEXTO})!`
       );
     } catch (err) {
       setMensajeNueva(err.message || "Error al agregar la figura.");
@@ -579,6 +816,7 @@ export default function AdminPage() {
     }
   };
 
+  // Pantalla de login si no hay sesión activa.
   if (!sesion) {
     return (
       <main className="min-h-screen bg-zinc-950 text-zinc-100 flex items-center justify-center px-4">
@@ -643,18 +881,30 @@ export default function AdminPage() {
     );
   }
 
+  // Clases reutilizables para pestañas activas/inactivas.
   const estiloPestana = (activa) =>
     activa
       ? "px-2.5 py-2.5 rounded-xl bg-amber-400 text-zinc-950 font-extrabold text-xs transition cursor-pointer"
       : "px-2.5 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-300 border border-zinc-800 font-semibold text-xs transition cursor-pointer";
 
+  // Calcula cuántas fotos tiene actualmente la figura elegida en "Subir foto".
+  const figuraFotoActual = productos.find(
+    (p) => String(p.id) === String(figuraSeleccionadaId)
+  );
+  const fotosActualesCount = Array.isArray(figuraFotoActual?.imagenes)
+    ? figuraFotoActual.imagenes.filter(Boolean).length
+    : figuraFotoActual?.imagen
+    ? 1
+    : 0;
+
   return (
     <main className="min-h-screen bg-zinc-950 text-zinc-100 px-4 py-10">
       <div className="max-w-xl mx-auto space-y-6">
+        {/* Cabecera del panel con contador de figuras y accesos rápidos */}
         <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold">
-              Panel de Control
+              Panel de Control · {MARCA_DE_AGUA_TEXTO}
             </p>
             <h1 className="text-2xl font-extrabold">Admin Tienda 3D</h1>
             <p className="text-xs text-zinc-400 mt-0.5">
@@ -680,6 +930,7 @@ export default function AdminPage() {
           </div>
         </div>
 
+        {/* Selector de pestañas */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           <button
             type="button"
@@ -718,6 +969,7 @@ export default function AdminPage() {
           </button>
         </div>
 
+        {/* Pestaña 1: Temporadas */}
         {seccionActiva === "temporadas" && (
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl">
             <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold">
@@ -794,6 +1046,7 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* Pestaña 2: Agregar figura nueva */}
         {seccionActiva === "nueva" && (
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-5">
             <div>
@@ -892,13 +1145,30 @@ export default function AdminPage() {
               </div>
 
               <div>
-                <label className="block text-sm text-zinc-400 mb-1">Foto (opcional)</label>
+                <label className="block text-sm text-zinc-400 mb-1">
+                  Fotos (opcional, hasta {MAX_FOTOS} a la vez · marca {MARCA_DE_AGUA_TEXTO})
+                </label>
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setFotoNueva(e.target.files?.[0] || null)}
+                  multiple
+                  onChange={(e) => {
+                    const elegidos = Array.from(e.target.files || []);
+                    if (elegidos.length > MAX_FOTOS) {
+                      setMensajeNueva(
+                        `Máximo ${MAX_FOTOS} fotos; se tomarán las primeras ${MAX_FOTOS}.`
+                      );
+                    }
+                    setFotosNueva(elegidos.slice(0, MAX_FOTOS));
+                  }}
                   className="w-full text-sm text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-zinc-800 file:text-amber-400 hover:file:bg-zinc-700 cursor-pointer"
                 />
+                {fotosNueva.length > 0 && (
+                  <p className="text-xs text-zinc-400 mt-1">
+                    Seleccionadas: {fotosNueva.length} {fotosNueva.length === 1 ? "foto" : "fotos"} (
+                    {fotosNueva.map((f) => f.name).join(", ")})
+                  </p>
+                )}
               </div>
 
               <button
@@ -916,6 +1186,7 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* Pestaña 3: Categorías */}
         {seccionActiva === "categorias" && (
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl space-y-5">
             <div>
@@ -982,12 +1253,15 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* Pestaña 4: Subir o limpiar fotos */}
         {seccionActiva === "foto" && (
           <div className="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 shadow-xl">
             <p className="text-xs uppercase tracking-wider text-amber-400 font-semibold">
               Catálogo
             </p>
-            <h2 className="text-xl font-extrabold mb-5">Subir foto de figura</h2>
+            <h2 className="text-xl font-extrabold mb-5">
+              Subir fotos de figura (hasta {MAX_FOTOS})
+            </h2>
 
             <form onSubmit={manejarSubidaFoto} className="space-y-4">
               <div>
@@ -996,7 +1270,10 @@ export default function AdminPage() {
                 </label>
                 <select
                   value={figuraSeleccionadaId ?? ""}
-                  onChange={(e) => setFiguraSeleccionadaId(e.target.value)}
+                  onChange={(e) => {
+                    setFiguraSeleccionadaId(e.target.value);
+                    setMensajeFoto("");
+                  }}
                   className="w-full rounded-xl bg-zinc-800 border border-zinc-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
                 >
                   {productos.length === 0 ? (
@@ -1012,27 +1289,62 @@ export default function AdminPage() {
                     })
                   )}
                 </select>
+                {figuraSeleccionadaId && (
+                  <p className="text-xs text-zinc-400 mt-1.5">
+                    Galería actual:{" "}
+                    <span className="text-amber-400 font-semibold">
+                      {fotosActualesCount} / {MAX_FOTOS} fotos
+                    </span>
+                  </p>
+                )}
               </div>
 
               <div>
                 <label className="block text-sm font-semibold text-zinc-300 mb-2">
-                  Archivo de imagen
+                  Archivos de imagen (1 a {MAX_FOTOS} · marca {MARCA_DE_AGUA_TEXTO})
                 </label>
                 <input
                   type="file"
                   accept="image/*"
-                  onChange={(e) => setArchivoFoto(e.target.files?.[0] || null)}
+                  multiple
+                  onChange={(e) => {
+                    const elegidos = Array.from(e.target.files || []);
+                    if (elegidos.length > MAX_FOTOS) {
+                      setMensajeFoto(
+                        `Máximo ${MAX_FOTOS} fotos; se tomarán las primeras ${MAX_FOTOS}.`
+                      );
+                    }
+                    setArchivosFoto(elegidos.slice(0, MAX_FOTOS));
+                  }}
                   className="w-full text-sm text-zinc-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-zinc-800 file:text-amber-400 hover:file:bg-zinc-700 cursor-pointer"
                 />
+                {archivosFoto.length > 0 && (
+                  <p className="text-xs text-zinc-400 mt-1.5">
+                    Seleccionadas: {archivosFoto.length}{" "}
+                    {archivosFoto.length === 1 ? "foto" : "fotos"} (
+                    {archivosFoto.map((f) => f.name).join(", ")})
+                  </p>
+                )}
               </div>
 
-              <button
-                type="submit"
-                disabled={subiendoFoto}
-                className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-zinc-950 font-extrabold text-sm transition cursor-pointer"
-              >
-                {subiendoFoto ? "Subiendo foto..." : "Subir y guardar foto"}
-              </button>
+              <div className="space-y-2.5 pt-1">
+                <button
+                  type="submit"
+                  disabled={subiendoFoto || limpiandoGaleria}
+                  className="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 disabled:opacity-50 text-zinc-950 font-extrabold text-sm transition cursor-pointer"
+                >
+                  {subiendoFoto ? "Procesando y subiendo..." : "Subir y guardar fotos"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={subiendoFoto || limpiandoGaleria || !figuraSeleccionadaId}
+                  onClick={manejarLimpiarGaleria}
+                  className="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 disabled:opacity-50 text-rose-400 border border-rose-500/30 font-bold text-sm transition cursor-pointer"
+                >
+                  {limpiandoGaleria ? "Limpiando galería..." : "Limpiar galería"}
+                </button>
+              </div>
 
               {mensajeFoto && (
                 <p className="text-sm font-medium text-emerald-400 text-center pt-1">
@@ -1043,6 +1355,7 @@ export default function AdminPage() {
           </div>
         )}
 
+        {/* Pestaña 5: Editar o eliminar figura */}
         {seccionActiva === "editar" && (
           <form
             onSubmit={manejarGuardarEdicion}
